@@ -1,0 +1,1717 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Vietnam Real Estate Transfer & Registration Fee Calculator — 0.5% Lệ phí trước bạ (500M VND cap), 2% seller PIT, and Circular 257/2016 statutory notary fee tiers.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="VN Property Transfer Fees">
+  <meta property="og:description" content="Calculate Vietnam real estate closing costs offline: 0.5% registration fee (500M VND cap), 2% seller PIT, and statutory notary tiers.">
+  <title>VN Property Transfer Fees</title>
+  <meta name="robots" content="noindex">
+  <style>
+:root {
+  --bg: #f5f3ec;
+  --surface: #fffef9;
+  --ink: #222d27;
+  --muted: #58655e;
+  --accent: #24473c;
+  --accent-soft: #e3ede9;
+  --seller: #b86826;
+  --seller-soft: #faefe3;
+  --warn: #9a5b13;
+  --warn-soft: #fbf2e1;
+  --line: #e2dfd4;
+  --soft: #ebe7dc;
+  --radius: 14px;
+  --tap-min: 44px;
+  font: 100%/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+}
+
+* { box-sizing: border-box }
+
+:root { --top-gap: 40px }
+@supports (height: 1svh) {
+  :root { --top-gap: clamp(40px, 6svh, 72px) }
+}
+@media (max-height: 500px) {
+  :root { --top-gap: 28px }
+}
+
+body {
+  margin: 0;
+  padding: calc(env(safe-area-inset-top, 0px) + var(--top-gap)) max(14px, env(safe-area-inset-right)) max(20px, env(safe-area-inset-bottom)) max(14px, env(safe-area-inset-left));
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: grid;
+  justify-items: center;
+}
+
+main {
+  width: min(100%, 48rem);
+  min-width: 0;
+  display: grid;
+  gap: 12px;
+  align-content: start;
+}
+
+.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.brand {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.title-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.title-row strong {
+  font-size: 1.08rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+
+.region-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--soft);
+  color: var(--muted);
+  border: 1px solid var(--line);
+}
+
+.ver-wrap {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  user-select: text;
+}
+
+.beta-tag { color: var(--muted); font-weight: 500 }
+.byline { color: var(--muted); opacity: 0.85 }
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-start: auto;
+}
+
+button, select, input[type="number"], #offline {
+  min-width: var(--tap-min);
+  min-height: var(--tap-min);
+  font: inherit;
+  border: 0;
+  border-radius: 11px;
+  background: var(--soft);
+  color: inherit;
+  padding: 8px 10px;
+  cursor: pointer;
+  touch-action: manipulation;
+}
+
+#language {
+  min-width: max(7.4rem, 112px);
+  max-width: none;
+  white-space: nowrap;
+  font-size: 0.94rem;
+}
+
+button:active { filter: brightness(0.92) }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 14px 16px;
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+}
+
+.hero-card { gap: 10px }
+
+.hero-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.label, .field-label {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--muted);
+  display: block;
+}
+
+.status-pill {
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.status-pill[data-mode="buyerAll"] { background: var(--warn-soft); color: var(--warn) }
+.status-pill[data-mode="exempt"] { background: var(--soft); color: var(--ink) }
+
+.hero-metric {
+  display: flex;
+  align-items: baseline;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+#totalFeeValue {
+  font-size: clamp(1.85rem, 6.2vw, 2.7rem);
+  font-weight: 700;
+  line-height: 1.12;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.sub-metric {
+  font-size: 0.94rem;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.split-bar {
+  display: flex;
+  width: 100%;
+  height: 8px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--soft);
+}
+
+.split-seg { transition: width 0.16s ease }
+.split-buyer { background: var(--accent) }
+.split-seller { background: var(--seller) }
+
+.hero-split {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.party-box {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 6px;
+  font-size: 0.92rem;
+}
+
+.party-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  align-self: center;
+  flex: none;
+}
+.dot-buyer { background: var(--accent) }
+.dot-seller { background: var(--seller) }
+
+.hero-foot {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--line);
+  font-size: 0.9rem;
+  flex-wrap: wrap;
+}
+
+.foot-val {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.floor-badge, .cap-badge {
+  font-size: 0.72rem;
+  font-weight: 600;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--warn-soft);
+  color: var(--warn);
+}
+[hidden] { display: none !important }
+
+.num { font-variant-numeric: tabular-nums }
+.muted { color: var(--muted); font-size: 0.84rem }
+
+.field {
+  display: grid;
+  gap: 6px;
+  min-width: 0;
+}
+
+.preset-row {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.pill-sm {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 6px 4px;
+  font-size: 0.86rem;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  border: 1px solid var(--line);
+  background: var(--bg);
+}
+
+.pill-sm[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.stepper {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 6px;
+  align-items: center;
+}
+
+.stepper button {
+  min-width: 54px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  background: var(--soft);
+}
+
+.stepper input[type="number"] {
+  width: 100%;
+  min-width: 0;
+  text-align: center;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  cursor: text;
+}
+
+input[type="range"] {
+  width: 100%;
+  accent-color: var(--accent);
+  cursor: pointer;
+  min-height: 36px;
+}
+
+.split-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-row {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.mode-btn {
+  font-size: 0.84rem;
+  font-weight: 600;
+  padding: 8px 10px;
+  min-height: 46px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  line-height: 1.25;
+}
+
+.mode-btn[aria-pressed="true"] {
+  background: var(--accent);
+  color: #fff;
+  border-color: var(--accent);
+}
+
+.chart-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chart-subhead { margin-top: 2px }
+
+.chart-title {
+  margin: 0;
+  font-size: 0.96rem;
+  font-weight: 700;
+}
+
+.chart-subtitle {
+  margin: 0;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--muted);
+}
+
+.item-list {
+  display: grid;
+  gap: 8px;
+}
+
+.item-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+.item-info {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.item-title-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.item-info strong { font-size: 0.92rem }
+.item-amount {
+  font-size: 0.98rem;
+  font-weight: 700;
+  white-space: nowrap;
+  color: var(--ink);
+}
+
+.legend {
+  display: flex;
+  gap: 10px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.leg-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.swatch {
+  display: inline-block;
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+}
+.swatch-rate { background: var(--accent) }
+.swatch-cap { border-top: 2px dashed var(--seller); height: 0 }
+
+.svg-wrap {
+  width: 100%;
+  overflow: hidden;
+  border-radius: 10px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+}
+
+#rateSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  cursor: crosshair;
+  touch-action: pan-y;
+}
+
+.action-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.btn-secondary {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  font-weight: 600;
+  background: var(--soft);
+  border: 1px solid var(--line);
+}
+
+.btn-ghost {
+  background: transparent;
+  border: 1px solid var(--line);
+  color: var(--muted);
+  padding: 8px 14px;
+}
+
+.btn-ico {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  flex: none;
+}
+
+.disclaimer {
+  margin: 0;
+  font-size: 0.78rem;
+  color: var(--muted);
+  line-height: 1.45;
+}
+
+@media (max-width: 600px) {
+  .preset-row { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+  .split-grid { grid-template-columns: 1fr }
+  .mode-row { grid-template-columns: 1fr }
+  .item-row { align-items: flex-start }
+}
+
+/* Help dialog & template update/history/footer rules */
+dialog {
+  color: inherit;
+  width: min(92vw, 31rem);
+  max-height: 86dvh;
+  overflow: auto;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: var(--surface);
+  padding: 20px;
+}
+dialog::backdrop { background: #222d274d }
+dialog form { display: flex; align-items: center; justify-content: space-between; gap: 10px }
+h2 { margin: 0 }
+h3 { margin: 1rem 0 .25rem; font-size: 1rem }
+p { margin-top: .25rem }
+
+.help-section {
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
+}
+
+.floor-stepper { margin-block: 8px }
+
+.tier-table-wrap {
+  overflow-x: auto;
+  margin-block: 6px;
+}
+
+.tier-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.82rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.tier-table td {
+  padding: 5px 6px;
+  border-bottom: 1px solid var(--line);
+}
+
+.tier-table tr.active-tier {
+  background: var(--accent-soft);
+  font-weight: 700;
+}
+
+#offline { display: block; margin-top: 1rem; text-align: center; text-decoration: none }
+footer { border-top: 1px solid #d3d3c9; margin-top: 1.5rem; padding-top: 1rem; font-size: .92rem }
+.footer-links { display: flex; flex-direction: column; align-items: flex-start; gap: .25rem }
+.footer-links a { min-height: 44px; display: inline-flex; align-items: center }
+footer a, summary { color: var(--accent); cursor: pointer }
+pre { white-space: pre-wrap; overflow-wrap: anywhere }
+
+#update[hidden] { display: none }
+#update { max-width: 100%; padding: 8px 12px; border-radius: 10px; background: var(--soft); overflow-wrap: anywhere; margin-top: 12px }
+#update:disabled { opacity: .6 }
+#updateStatus:not(:empty) { display: block; margin-block: 6px; font-size: .94rem }
+#offline { overflow-wrap: anywhere }
+
+#versions { margin-block: 1rem; border-block: 1px solid var(--line, #d3d3c9); overflow-wrap: anywhere }
+#versions summary { display: list-item; margin: 0; padding-block: 12px; min-height: 46px; font-weight: 600; cursor: pointer }
+#versions[open] { padding-bottom: 10px }
+#versions p { margin: 6px 0 12px; font-size: .94rem; line-height: 1.5 }
+.current-version { font-weight: 600 }
+#pastVersions { list-style: none; padding: 0; margin: 0 }
+#pastVersions li { display: flex; align-items: center; gap: 6px; padding: 8px 0; border-top: 1px solid var(--line, #d3d3c9); flex-wrap: wrap }
+#pastVersions div { flex: 1 0 6rem; font-weight: 600; font-variant-numeric: tabular-nums }
+#pastVersions time { display: block; font-weight: 400; font-size: .85rem; color: var(--muted) }
+#pastVersions a, #allVersions { display: flex; align-items: center; justify-content: center; font: inherit; color: inherit; background: var(--soft); text-decoration: none; padding: 8px 12px; border-radius: 12px; min-width: 48px; min-height: 44px; text-align: center; touch-action: manipulation }
+#pastVersions span { display: flex; flex-wrap: wrap; gap: 6px; flex: 2 0 max-content; max-width: 100% }
+#pastVersions a { flex: 1 0 auto; min-width: 4rem; max-width: 100%; overflow-wrap: break-word }
+#allVersions { width: 100%; margin-top: 4px; cursor: pointer }
+#versions [hidden] { display: none }
+#versions :focus-visible { outline: 2px solid currentColor; outline-offset: -2px }
+#pastVersions a:active { opacity: .72 }
+
+#toast {
+  position: fixed;
+  inset: auto auto calc(env(safe-area-inset-bottom, 0px) + 18px) 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  padding: 10px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--ink);
+  color: var(--surface);
+  font-size: .92rem;
+  max-width: min(92vw, 26rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  text-align: center;
+  box-shadow: 0 6px 20px #0003;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity .18s ease;
+}
+#toast:popover-open, #toast.show { opacity: 1 }
+#toast.has-action { pointer-events: auto }
+#undoBtn[hidden] { display: none }
+#undoBtn {
+  min-width: auto;
+  min-height: 36px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--surface);
+  color: var(--ink);
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">VN Property Transfer Fees</strong>
+          <span class="region-badge" data-text="regionBadge">VN Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Estimated statutory closing costs</span>
+        <span id="statusPill" class="status-pill" data-mode="standard">Statutory split</span>
+      </div>
+      <div class="hero-metric">
+        <output id="totalFeeValue" dir="ltr">0 ₫</output>
+        <span id="effectiveRateValue" class="sub-metric">0.00%</span>
+      </div>
+      <div class="split-bar" aria-hidden="true">
+        <div id="buyerBar" class="split-seg split-buyer"></div>
+        <div id="sellerBar" class="split-seg split-seller"></div>
+      </div>
+      <div class="hero-split">
+        <div class="party-box">
+          <span class="party-dot dot-buyer" aria-hidden="true"></span>
+          <span class="muted" data-text="buyerLabel">Buyer pays</span>
+          <strong id="buyerTotalValue" class="num" dir="ltr">0 ₫</strong>
+        </div>
+        <div class="party-box party-right">
+          <span class="party-dot dot-seller" aria-hidden="true"></span>
+          <span class="muted" data-text="sellerLabel">Seller pays</span>
+          <strong id="sellerTotalValue" class="num" dir="ltr">0 ₫</strong>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <span class="muted" data-text="valuationBaseLabel">Taxable valuation</span>
+        <div class="foot-val">
+          <span id="stateFloorBadge" class="floor-badge" hidden data-text="valuationStateTag">State price floor</span>
+          <strong id="taxBaseValue" class="num" dir="ltr">0 VND</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <label for="priceBil" class="label" data-text="priceLabel">Property / contract price (Billion VND)</label>
+        <div class="preset-row" role="group" aria-label="Quick property prices">
+          <button type="button" class="pill-sm" data-preset="1.5">1.5B</button>
+          <button type="button" class="pill-sm" data-preset="3">3B</button>
+          <button type="button" class="pill-sm" data-preset="5">5B</button>
+          <button type="button" class="pill-sm" data-preset="10">10B</button>
+          <button type="button" class="pill-sm" data-preset="20">20B</button>
+          <button type="button" class="pill-sm" data-preset="100">100B</button>
+        </div>
+        <div class="stepper">
+          <button id="priceDown" type="button" aria-label="-0.5">−0.5</button>
+          <input id="priceBil" type="number" inputmode="decimal" min="0.04" max="500" step="0.1" value="3.5">
+          <button id="priceUp" type="button" aria-label="+0.5">+0.5</button>
+        </div>
+        <input id="priceRange" type="range" min="0.5" max="30" step="0.1" value="3.5" aria-label="Property price slider">
+        <small id="priceEquiv" class="muted num"></small>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="splitLabel">Cost allocation agreement</span>
+        <div class="split-grid" role="group">
+          <button type="button" class="mode-btn" data-split="standard" data-text="splitStandard">Standard split (50/50 Notary)</button>
+          <button type="button" class="mode-btn" data-split="buyerAll" data-text="splitBuyerAll">Buyer pays all (Bao sang tên)</button>
+          <button type="button" class="mode-btn" data-split="buyerRegNotary" data-text="splitBuyerRegNotary">Buyer: Reg + Notary · Seller: PIT</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="pitModeLabel">Seller 2% PIT status</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-pit="standard" data-text="pitStandard">Standard 2% PIT</button>
+          <button type="button" class="mode-btn" data-pit="exempt" data-text="pitExempt">Sole house / Family exempt (0%)</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card breakdown-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="breakdownTitle">Statutory Breakdown</h2>
+      </div>
+
+      <div class="item-list">
+        <div class="item-row">
+          <div class="item-info">
+            <div class="item-title-line">
+              <strong data-text="regFeeTitle">Registration Fee (Lệ phí trước bạ)</strong>
+              <span id="regCapBadge" class="cap-badge" hidden data-text="capReached">Capped</span>
+            </div>
+            <small class="muted" data-text="regFeeRule">0.5% · Cap 500M VND (≥100B)</small>
+          </div>
+          <strong id="regFeeVal" class="item-amount num" dir="ltr">0 ₫</strong>
+        </div>
+
+        <div class="item-row">
+          <div class="item-info">
+            <strong data-text="pitFeeTitle">Personal Income Tax (Thuế TNCN)</strong>
+            <small id="pitRuleText" class="muted" data-text="pitFeeRuleStd">2.0% of valuation</small>
+          </div>
+          <strong id="pitFeeVal" class="item-amount num" dir="ltr">0 ₫</strong>
+        </div>
+
+        <div class="item-row">
+          <div class="item-info">
+            <div class="item-title-line">
+              <strong data-text="notaryFeeTitle">Statutory Notary Fee (Phí công chứng)</strong>
+              <span id="notaryCapBadge" class="cap-badge" hidden data-text="capReached">Capped</span>
+            </div>
+            <small id="notaryTierRule" class="muted"></small>
+          </div>
+          <strong id="notaryFeeVal" class="item-amount num" dir="ltr">0 ₫</strong>
+        </div>
+      </div>
+
+      <div class="chart-head chart-subhead">
+        <h3 class="chart-subtitle" data-text="chartTitle">Effective Total Cost Rate (0.1B – 350B VND)</h3>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-rate"></i><span data-text="chartLegendRate">Total %</span></span>
+          <span class="leg-item"><i class="swatch swatch-cap"></i><span data-text="chartLegendCap">500M Reg. Cap</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="rateSvg" viewBox="0 0 640 210" role="img" aria-label="Effective fee rate curve"></svg>
+      </div>
+
+      <div class="action-row">
+        <button id="shareBtn" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+          <span data-text="shareBtn">Share / Copy breakdown</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="resetBtn">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Fee Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="stateFloorHeading">State Land Price List Floor (Bảng giá đất)</h3>
+      <label for="stateFloorBil" class="field-label" data-text="stateFloorLabel">Official state price floor (Billion VND, 0 = match contract)</label>
+      <div class="stepper floor-stepper">
+        <button id="floorDown" type="button" aria-label="-0.5">−0.5</button>
+        <input id="stateFloorBil" type="number" inputmode="decimal" min="0" max="500" step="0.1" value="0">
+        <button id="floorUp" type="button" aria-label="+0.5">+0.5</button>
+      </div>
+      <p data-text="stateFloorNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="tiersHeading">Circular 257/2016/TT-BTC Notary Fee Tiers</h3>
+      <div class="tier-table-wrap">
+        <table class="tier-table" dir="ltr">
+          <tbody id="tierTableBody"></tbody>
+        </table>
+      </div>
+      <p data-text="tiersNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <p data-text="fixedVersion"></p>
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=vn-property-fee&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <details dir="ltr" lang="en"><summary>© 2026 TaiOne · MIT License</summary><pre>MIT License
+
+Copyright (c) 2026 TaiOne
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.</pre></details>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+<script>
+const RELEASE = 'v001';
+</script>
+<script>
+'use strict';
+
+// (A)-class Vietnam-specific app: UI supports native Vietnamese (vi) + English (en) only.
+// Unsupported primary browser languages fall back to English per webapp-kit/languages.md.
+const messages = {
+  "en": {
+    "name": "English",
+    "appTitle": "VN Property Transfer Fees",
+    "regionBadge": "VN Only",
+    "language": "Language",
+    "auto": "Automatic",
+    "help": "Help & Fee Rules",
+    "close": "Close",
+    "heroLabel": "Estimated statutory closing costs",
+    "pillStandard": "Statutory split",
+    "pillBuyerAll": "Buyer pays all (Bao sang tên)",
+    "pillBuyerRegNotary": "Buyer: Reg + Notary · Seller: PIT",
+    "pillExempt": "PIT Exempt",
+    "effectiveRate": "{pct}% of valuation",
+    "valuationBaseLabel": "Taxable valuation",
+    "valuationStateTag": "State price floor applied",
+    "buyerLabel": "Buyer pays",
+    "sellerLabel": "Seller pays",
+    "priceLabel": "Property / contract price (Billion VND)",
+    "priceEquiv": "= {vnd} VND",
+    "splitLabel": "Cost allocation agreement",
+    "splitStandard": "Standard split (50/50 Notary)",
+    "splitBuyerAll": "Buyer pays all (Bao sang tên)",
+    "splitBuyerRegNotary": "Buyer: Reg + Notary · Seller: PIT",
+    "pitModeLabel": "Seller 2% PIT status",
+    "pitStandard": "Standard 2% PIT",
+    "pitExempt": "Sole house / Family exempt (0%)",
+    "breakdownTitle": "Statutory Breakdown",
+    "regFeeTitle": "Registration Fee (Lệ phí trước bạ)",
+    "regFeeRule": "0.5% · Cap 500M VND (≥100B)",
+    "pitFeeTitle": "Personal Income Tax (Thuế TNCN)",
+    "pitFeeRuleStd": "2.0% of valuation (Circular 111/2013)",
+    "pitFeeRuleExempt": "0% — Sole home (≥183d) or direct family",
+    "notaryFeeTitle": "Statutory Notary Fee (Phí công chứng)",
+    "notaryTierTag": "Tier {t}: {rule}",
+    "capReached": "Capped",
+    "chartTitle": "Effective Total Cost Rate (0.1B – 350B VND)",
+    "chartLegendRate": "Total %",
+    "chartLegendCap": "500M Reg. Cap (100B)",
+    "shareBtn": "Share / Copy breakdown",
+    "resetBtn": "Reset",
+    "shareCopied": "Breakdown copied to clipboard.",
+    "shareFailed": "Unable to share or copy. Please select from screen.",
+    "resetDone": "Inputs reset to defaults.",
+    "undo": "Undo",
+    "disclaimerShort": "Local estimate only (Vietnam 2025–2026 statutory rules: Decree 10/2022/NĐ-CP, Circular 111/2013/TT-BTC, Circular 257/2016/TT-BTC). Excludes minor provincial dossier fees or extra notary drafting charges. Not legal or tax advice.",
+    "stateFloorHeading": "State Land Price List Floor (Bảng giá đất)",
+    "stateFloorLabel": "Official state price floor (Billion VND, 0 = match contract)",
+    "stateFloorNote": "Under the 2024 Land Law & Decree 10/2022, if the declared contract price is lower than the provincial Land Price List, taxes and fees use the higher state valuation.",
+    "tiersHeading": "Circular 257/2016/TT-BTC Notary Fee Tiers",
+    "tiersNote": "Progressive statutory scale for transfer contracts (capped at 70M VND per case at ≥289B VND). Excludes optional drafting/copying remuneration.",
+    "regionHeading": "Applicable Region & Disclaimer",
+    "regionNotice": "Built strictly for Vietnam real estate transfers (VN). Rates follow Decree 10/2022/NĐ-CP (0.5% registration fee, 500M VND cap), Circular 111/2013/TT-BTC (2% PIT, 2025–2026 active gross rule), and Circular 257/2016/TT-BTC (notary fee tiers). Local dossier appraisal fees (phí thẩm định hồ sơ) vary by province and are excluded. For reference only — verify exact assessments with your tax office and notary.",
+    "pastTitle": "Version history",
+    "pastCurrent": "Current version",
+    "pastHint": "Open a fixed version in a new tab with separate settings, or download its HTML file. Your current app stays unchanged.",
+    "openPast": "Open",
+    "savePast": "Download",
+    "pastAll": "Show all versions",
+    "pastLoading": "Loading…",
+    "pastEmpty": "No earlier versions available.",
+    "pastUnavailable": "Connect to the internet and reopen version history to retry.",
+    "installApple": "In Safari, tap Share → Add to Home Screen → Add.",
+    "installAndroid": "In Chrome, open the ⋮ menu and choose Install or Add to Home screen. Follow the prompts.",
+    "download": "Download offline HTML",
+    "browserUpdates": "Your browser checks for updates when you open this page.",
+    "updates": "To update this installed app, select “Check for updates and install”. The new version takes effect next time you open it.",
+    "downloadHelp": "Save the current version as an offline HTML file. This does not update the installed app. Download again for a newer version.",
+    "fixedVersion": "The HTML file never updates itself, even online. Download it again for a newer version.",
+    "author": "TaiOne sounds like Taiwan. If these little tools make your day a bit easier, I hope they’ll bring Taiwan a little closer to your heart.",
+    "feedback": "Report issue / suggestion / wish",
+    "moreApps": "More apps by TaiOne ↗",
+    "moreAppsAria": "More apps by TaiOne (opens in a new tab)",
+    "checkUpdate": "Check for updates and install",
+    "checking": "Checking…",
+    "latest": "Already up to date.",
+    "updated": "Update saved. It will apply next time you open the app.",
+    "updateFailed": "Update failed. Try again when online.",
+    "summaryTitle": "VN Property Transfer Fees",
+    "summaryTemplate": "VN Property Transfer Fees ({mode})\nValuation: {price} ({vnd} VND)\nTotal statutory fees: {total} VND ({pct}%)\n• Reg. fee (0.5%): {reg} VND\n• Seller PIT: {pit} VND\n• Notary fee (Tier {tier}): {notary} VND\nBuyer: {buyer} VND · Seller: {seller} VND"
+  },
+  "vi": {
+    "name": "Tiếng Việt",
+    "appTitle": "Thuế phí sang tên nhà đất",
+    "regionBadge": "Chỉ dùng tại VN",
+    "language": "Ngôn ngữ",
+    "auto": "Tự động",
+    "help": "Hướng dẫn & Biểu phí",
+    "close": "Đóng",
+    "heroLabel": "Tổng thuế phí sang tên theo luật định",
+    "pillStandard": "Chia theo luật định",
+    "pillBuyerAll": "Bên mua bao sang tên",
+    "pillBuyerRegNotary": "Mua: Trước bạ + Công chứng · Bán: TNCN",
+    "pillExempt": "Miễn thuế TNCN",
+    "effectiveRate": "{pct}% giá trị tính phí",
+    "valuationBaseLabel": "Giá tính thuế phí",
+    "valuationStateTag": "Áp dụng Bảng giá đất Nhà nước",
+    "buyerLabel": "Bên mua trả",
+    "sellerLabel": "Bên bán trả",
+    "priceLabel": "Giá chuyển nhượng hợp đồng (Tỷ đồng)",
+    "priceEquiv": "= {vnd} đồng",
+    "splitLabel": "Thỏa thuận bên chịu thuế phí",
+    "splitStandard": "Theo luật (Công chứng chia 50/50)",
+    "splitBuyerAll": "Bên mua chịu toàn bộ (Bao sang tên)",
+    "splitBuyerRegNotary": "Mua: Trước bạ + Công chứng · Bán: TNCN",
+    "pitModeLabel": "Thuế TNCN 2% của bên bán",
+    "pitStandard": "Thuế chuẩn 2%",
+    "pitExempt": "Nhà duy nhất / Người thân (0%)",
+    "breakdownTitle": "Chi tiết từng khoản theo quy định",
+    "regFeeTitle": "Lệ phí trước bạ",
+    "regFeeRule": "0,5% · Trần tối đa 500 triệu (từ 100 tỷ)",
+    "pitFeeTitle": "Thuế thu nhập cá nhân (TNCN)",
+    "pitFeeRuleStd": "2,0% giá chuyển nhượng (TT 111/2013)",
+    "pitFeeRuleExempt": "0% — Nhà ở duy nhất (≥183 ngày) / ruột thịt",
+    "notaryFeeTitle": "Phí công chứng hợp đồng",
+    "notaryTierTag": "Bậc {t}: {rule}",
+    "capReached": "Chạm trần",
+    "chartTitle": "Tỷ lệ tổng phí hiệu dụng (0,1 – 350 Tỷ VND)",
+    "chartLegendRate": "Tổng %",
+    "chartLegendCap": "Trần trước bạ 500tr (100 tỷ)",
+    "shareBtn": "Chia sẻ / Sao chép bảng tính",
+    "resetBtn": "Đặt lại",
+    "shareCopied": "Đã sao chép bảng tính.",
+    "shareFailed": "Không thể chia sẻ hoặc sao chép. Vui lòng chọn trực tiếp trên màn hình.",
+    "resetDone": "Đã đặt lại giá trị mặc định.",
+    "undo": "Hoàn tác",
+    "disclaimerShort": "Chỉ dùng tham khảo trên thiết bị (quy định VN 2025–2026: NĐ 10/2022/NĐ-CP, TT 111/2013/TT-BTC, TT 257/2016/TT-BTC). Chưa gồm phí thẩm định hồ sơ cấp tỉnh và thù lao soạn thảo riêng. Không phải tư vấn pháp lý hay thuế.",
+    "stateFloorHeading": "Giá theo Bảng giá đất Nhà nước",
+    "stateFloorLabel": "Giá tối thiểu theo Bảng giá đất (Tỷ đồng, 0 = theo giá HĐ)",
+    "stateFloorNote": "Theo Luật Đất đai 2024 và NĐ 10/2022, nếu giá ghi trên hợp đồng thấp hơn Bảng giá đất cấp tỉnh, cơ quan thuế sẽ áp dụng mức giá Nhà nước cao hơn.",
+    "tiersHeading": "Biểu phí công chứng Thông tư 257/2016/TT-BTC",
+    "tiersNote": "Biểu lũy tiến từng phần áp dụng cho hợp đồng chuyển nhượng (trần 70 triệu/trường hợp từ 289 tỷ). Chưa bao gồm thù lao soạn thảo, in ấn thỏa thuận.",
+    "regionHeading": "Phạm vi áp dụng & Miễn trừ trách nhiệm",
+    "regionNotice": "Thiết kế riêng cho giao dịch chuyển nhượng bất động sản tại Việt Nam (VN). Áp dụng NĐ 10/2022/NĐ-CP (lệ phí trước bạ 0,5%, trần 500 triệu), TT 111/2013/TT-BTC (thuế TNCN 2% doanh thu chuyển nhượng giai đoạn 2025–2026) và TT 257/2016/TT-BTC (biểu phí công chứng). Phí thẩm định hồ sơ và lệ phí cấp sổ hồng tùy thuộc quy định từng tỉnh/thành nên chưa tính vào tổng. Chỉ mang tính ước tính — vui lòng đối chiếu với Chi cục Thuế và Văn phòng công chứng.",
+    "pastTitle": "Lịch sử phiên bản",
+    "pastCurrent": "Phiên bản hiện tại",
+    "pastHint": "Mở phiên bản cố định trong thẻ mới với cài đặt riêng hoặc tải tệp HTML. Phiên bản hiện tại không thay đổi.",
+    "openPast": "Mở",
+    "savePast": "Tải xuống",
+    "pastAll": "Hiện tất cả phiên bản",
+    "pastLoading": "Đang tải…",
+    "pastEmpty": "Chưa có phiên bản cũ.",
+    "pastUnavailable": "Kiểm tra kết nối rồi mở lại lịch sử phiên bản.",
+    "installApple": "Trong Safari, chạm Chia sẻ → Thêm vào MH chính → Thêm.",
+    "installAndroid": "Trong Chrome, mở trình đơn ⋮, chọn Cài đặt hoặc Thêm vào màn hình chính rồi làm theo hướng dẫn.",
+    "download": "Tải tệp HTML dùng ngoại tuyến",
+    "browserUpdates": "Trình duyệt kiểm tra cập nhật mỗi khi mở.",
+    "updates": "Để cập nhật ứng dụng đã cài, chọn “Kiểm tra và cài đặt bản cập nhật”. Phiên bản mới có hiệu lực vào lần mở tiếp theo.",
+    "downloadHelp": "Lưu phiên bản hiện tại dưới dạng HTML ngoại tuyến. Việc tải xuống không cập nhật ứng dụng đã cài. Hãy tải lại tệp sau khi cập nhật.",
+    "fixedVersion": "Tệp HTML không tự cập nhật ngay cả khi có mạng. Hãy tải lại để dùng phiên bản mới hơn.",
+    "author": "TaiOne nghe gần giống Taiwan, tên tiếng Anh của Đài Loan. Nếu bạn thích những công cụ nhỏ này, hy vọng bạn cũng sẽ yêu Đài Loan thêm một chút.",
+    "feedback": "Báo lỗi / góp ý / đề xuất ứng dụng",
+    "moreApps": "Ứng dụng khác của TaiOne ↗",
+    "moreAppsAria": "Ứng dụng khác của TaiOne (mở trong thẻ mới)",
+    "checkUpdate": "Kiểm tra và cài đặt bản cập nhật",
+    "checking": "Đang kiểm tra…",
+    "latest": "Bạn đang dùng phiên bản mới nhất.",
+    "updated": "Bản cập nhật sẽ có hiệu lực khi mở ứng dụng lần tới.",
+    "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
+    "summaryTitle": "Thuế phí sang tên nhà đất (VN)",
+    "summaryTemplate": "Thuế phí sang tên nhà đất ({mode})\nGiá tính phí: {price} ({vnd} VND)\nTổng thuế phí: {total} VND ({pct}%)\n• Trước bạ (0,5%): {reg} VND\n• Thuế TNCN: {pit} VND\n• Công chứng (Bậc {tier}): {notary} VND\nBên mua: {buyer} VND · Bên bán: {seller} VND"
+  }
+};
+
+function matchLanguage(tag) {
+  if (!tag) return;
+  const [base] = String(tag).toLowerCase().replaceAll('_', '-').split('-');
+  if (Object.hasOwn(messages, base)) return base;
+}
+
+function detectLanguage(preferences, language) {
+  const primary = preferences?.[0] || language;
+  return matchLanguage(primary) || 'en';
+}
+
+if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, detectLanguage };
+</script>
+<script>
+'use strict';
+
+// Vietnam Statutory Real Estate Transfer Fee Model (2025-2026)
+// - Registration Fee (Lệ phí trước bạ): Decree 10/2022/NĐ-CP — 0.5%, cap 500,000,000 VND
+// - Personal Income Tax (Thuế TNCN): Circular 111/2013/TT-BTC — 2.0% gross (0% if sole house / direct family)
+// - Notary Fee (Phí công chứng): Circular 257/2016/TT-BTC Art. 4.2.a — 8 progressive tiers, cap 70,000,000 VND
+
+const BILLION = 1_000_000_000;
+const MILLION = 1_000_000;
+
+const REG_FEE_RATE = 0.005;
+const REG_FEE_CAP = 500 * MILLION;
+const PIT_RATE = 0.02;
+const NOTARY_CAP = 70 * MILLION;
+
+const VALID_SPLIT_MODES = Object.freeze(['standard', 'buyerAll', 'buyerRegNotary']);
+
+const NOTARY_TIERS = Object.freeze([
+  { id: 1, min: 0, max: 50 * MILLION, base: 50_000, rate: 0, excessOver: 0, label: '< 50M' },
+  { id: 2, min: 50 * MILLION, max: 100 * MILLION, base: 100_000, rate: 0, excessOver: 0, label: '50M – 100M' },
+  { id: 3, min: 100 * MILLION, max: 1 * BILLION, base: 0, rate: 0.001, excessOver: 0, label: '100M – 1B' },
+  { id: 4, min: 1 * BILLION, max: 3 * BILLION, base: 1_000_000, rate: 0.0006, excessOver: 1 * BILLION, label: '1B – 3B' },
+  { id: 5, min: 3 * BILLION, max: 5 * BILLION, base: 2_200_000, rate: 0.0005, excessOver: 3 * BILLION, label: '3B – 5B' },
+  { id: 6, min: 5 * BILLION, max: 10 * BILLION, base: 3_200_000, rate: 0.0004, excessOver: 5 * BILLION, label: '5B – 10B' },
+  { id: 7, min: 10 * BILLION, max: 100 * BILLION, base: 5_200_000, rate: 0.0003, excessOver: 10 * BILLION, label: '10B – 100B' },
+  { id: 8, min: 100 * BILLION, max: Infinity, base: 32_200_000, rate: 0.0002, excessOver: 100 * BILLION, label: '> 100B' }
+]);
+
+function clampNumber(val, min, max, fallback) {
+  const num = Number(val);
+  if (!Number.isFinite(num)) return fallback;
+  return Math.min(max, Math.max(min, num));
+}
+
+function normalizeConfig(raw = {}) {
+  const contractBil = clampNumber(raw.contractBil, 0.04, 500, 3.5);
+  const stateFloorBil = clampNumber(raw.stateFloorBil, 0, 500, 0);
+  const splitMode = VALID_SPLIT_MODES.includes(raw.splitMode) ? raw.splitMode : 'standard';
+  const pitExempt = Boolean(raw.pitExempt);
+  return {
+    contractBil: Math.round(contractBil * 1000) / 1000,
+    stateFloorBil: Math.round(stateFloorBil * 1000) / 1000,
+    splitMode,
+    pitExempt
+  };
+}
+
+function computeNotaryFee(taxBaseVnd) {
+  const value = Math.max(0, Number(taxBaseVnd) || 0);
+  if (value < 50 * MILLION) {
+    return { fee: 50_000, tierIndex: 1, ratePct: 0, base: 50_000, excessOver: 0, capped: false };
+  }
+  if (value <= 100 * MILLION) {
+    return { fee: 100_000, tierIndex: 2, ratePct: 0, base: 100_000, excessOver: 0, capped: false };
+  }
+  if (value <= 1 * BILLION) {
+    return { fee: Math.round(value * 0.001), tierIndex: 3, ratePct: 0.1, base: 0, excessOver: 0, capped: false };
+  }
+  if (value <= 3 * BILLION) {
+    return { fee: Math.round(1_000_000 + (value - 1 * BILLION) * 0.0006), tierIndex: 4, ratePct: 0.06, base: 1_000_000, excessOver: 1 * BILLION, capped: false };
+  }
+  if (value <= 5 * BILLION) {
+    return { fee: Math.round(2_200_000 + (value - 3 * BILLION) * 0.0005), tierIndex: 5, ratePct: 0.05, base: 2_200_000, excessOver: 3 * BILLION, capped: false };
+  }
+  if (value <= 10 * BILLION) {
+    return { fee: Math.round(3_200_000 + (value - 5 * BILLION) * 0.0004), tierIndex: 6, ratePct: 0.04, base: 3_200_000, excessOver: 5 * BILLION, capped: false };
+  }
+  if (value <= 100 * BILLION) {
+    return { fee: Math.round(5_200_000 + (value - 10 * BILLION) * 0.0003), tierIndex: 7, ratePct: 0.03, base: 5_200_000, excessOver: 10 * BILLION, capped: false };
+  }
+  const rawFee = Math.round(32_200_000 + (value - 100 * BILLION) * 0.0002);
+  const capped = rawFee >= NOTARY_CAP;
+  return { fee: Math.min(NOTARY_CAP, rawFee), tierIndex: 8, ratePct: 0.02, base: 32_200_000, excessOver: 100 * BILLION, capped };
+}
+
+function computeRegistrationFee(taxBaseVnd) {
+  const value = Math.max(0, Number(taxBaseVnd) || 0);
+  const rawFee = Math.round(value * REG_FEE_RATE);
+  const capped = rawFee >= REG_FEE_CAP;
+  return { fee: Math.min(REG_FEE_CAP, rawFee), rawFee, capped };
+}
+
+function computePit(taxBaseVnd, pitExempt = false) {
+  const value = Math.max(0, Number(taxBaseVnd) || 0);
+  if (pitExempt) return { fee: 0, rate: 0, exempt: true };
+  return { fee: Math.round(value * PIT_RATE), rate: PIT_RATE, exempt: false };
+}
+
+function evaluateTransfer(rawConfig = {}) {
+  const config = normalizeConfig(rawConfig);
+  const contractVnd = Math.round(config.contractBil * BILLION);
+  const stateFloorVnd = Math.round(config.stateFloorBil * BILLION);
+  const usedStateFloor = stateFloorVnd > contractVnd;
+  const taxBaseVnd = Math.max(contractVnd, stateFloorVnd);
+
+  const reg = computeRegistrationFee(taxBaseVnd);
+  const pit = computePit(taxBaseVnd, config.pitExempt);
+  const notary = computeNotaryFee(taxBaseVnd);
+
+  const totalFee = reg.fee + pit.fee + notary.fee;
+  const effectivePct = taxBaseVnd > 0 ? (totalFee / taxBaseVnd) * 100 : 0;
+
+  let buyerTotal = 0;
+  let sellerTotal = 0;
+  if (config.splitMode === 'buyerAll') {
+    buyerTotal = totalFee;
+    sellerTotal = 0;
+  } else if (config.splitMode === 'buyerRegNotary') {
+    buyerTotal = reg.fee + notary.fee;
+    sellerTotal = pit.fee;
+  } else {
+    const buyerNotary = Math.round(notary.fee / 2);
+    const sellerNotary = notary.fee - buyerNotary;
+    buyerTotal = reg.fee + buyerNotary;
+    sellerTotal = pit.fee + sellerNotary;
+  }
+
+  const buyerPct = totalFee > 0 ? (buyerTotal / totalFee) * 100 : 0;
+  const sellerPct = totalFee > 0 ? 100 - buyerPct : 0;
+
+  return {
+    config,
+    contractVnd,
+    stateFloorVnd,
+    taxBaseVnd,
+    usedStateFloor,
+    reg,
+    pit,
+    notary,
+    totalFee,
+    effectivePct,
+    buyerTotal,
+    sellerTotal,
+    buyerPct,
+    sellerPct
+  };
+}
+
+function buildEffectiveCurve(pitExempt = false) {
+  const sampleBils = [
+    0.1, 0.2, 0.5, 1, 1.5, 2, 3, 5, 7, 10, 15, 20, 30, 50, 75, 100, 120, 150, 200, 289, 350
+  ];
+  return sampleBils.map(bil => {
+    const res = evaluateTransfer({ contractBil: bil, stateFloorBil: 0, splitMode: 'standard', pitExempt });
+    return {
+      bil,
+      vnd: res.taxBaseVnd,
+      totalFee: res.totalFee,
+      effectivePct: res.effectivePct,
+      regCapped: res.reg.capped,
+      notaryCapped: res.notary.capped
+    };
+  });
+}
+
+if (typeof module !== 'undefined') {
+  module.exports = {
+    BILLION,
+    MILLION,
+    REG_FEE_RATE,
+    REG_FEE_CAP,
+    PIT_RATE,
+    NOTARY_CAP,
+    NOTARY_TIERS,
+    normalizeConfig,
+    computeNotaryFee,
+    computeRegistrationFee,
+    computePit,
+    evaluateTransfer,
+    buildEffectiveCurve
+  };
+}
+</script>
+<script>
+'use strict';
+
+const el = id => document.getElementById(id);
+const storageKey = 'vn-property-fee.language';
+const stateKey = 'vn-property-fee.state.v1';
+const language = el('language');
+const dialog = document.querySelector('dialog');
+const toast = el('toast');
+const toastText = el('toastText');
+const undoBtn = el('undoBtn');
+
+const DEFAULT_STATE = Object.freeze({
+  schemaVersion: 1,
+  contractBil: 3.5,
+  stateFloorBil: 0,
+  splitMode: 'standard',
+  pitExempt: false
+});
+
+let state = loadState();
+let lastUndoSnapshot = null;
+let toastTimer = 0;
+
+function showToast(message, options = {}) {
+  if (!toast || !toastText) return;
+  const durationMs = options.durationMs ?? 1800;
+  clearTimeout(toastTimer);
+  toastText.textContent = String(message ?? '');
+  if (options.canUndo && undoBtn) {
+    undoBtn.hidden = false;
+    toast.classList.add('has-action');
+  } else if (undoBtn) {
+    undoBtn.hidden = true;
+    toast.classList.remove('has-action');
+  }
+  if (typeof toast.showPopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    try { toast.showPopover(); } catch {}
+  }
+  toast.classList.add('show');
+  toastTimer = setTimeout(() => {
+    toast.classList.remove('show', 'has-action');
+    if (undoBtn) undoBtn.hidden = true;
+    if (typeof toast.hidePopover === 'function') {
+      try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+    }
+  }, durationMs);
+}
+
+function loadState() {
+  try {
+    const raw = localStorage.getItem(stateKey);
+    if (!raw) return normalizeConfig(DEFAULT_STATE);
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== 'object') return normalizeConfig(DEFAULT_STATE);
+    return normalizeConfig(parsed);
+  } catch {
+    return normalizeConfig(DEFAULT_STATE);
+  }
+}
+
+function saveState() {
+  try {
+    localStorage.setItem(stateKey, JSON.stringify({ ...state, schemaVersion: 1 }));
+  } catch {
+    // Ignore storage quota or private mode restrictions cleanly.
+  }
+}
+
+let choice = matchLanguage(new URLSearchParams(location.search).get('lang'));
+try { choice ||= matchLanguage(localStorage.getItem(storageKey)); } catch {}
+el('version').textContent = RELEASE;
+language.add(new Option('', 'auto'));
+for (const [code, text] of Object.entries(messages)) language.add(new Option(text.name, code));
+
+function currentLang() {
+  return choice || detectLanguage(navigator.languages, navigator.language);
+}
+
+function formatVnd(amount) {
+  return Math.round(amount).toLocaleString('en-US') + ' ₫';
+}
+
+function formatVndPlain(amount) {
+  return Math.round(amount).toLocaleString('en-US');
+}
+
+function formatBil(bil, lang) {
+  const num = Number(bil.toFixed(2));
+  return lang === 'vi' ? `${num} tỷ` : `${num}B`;
+}
+
+function translate() {
+  const code = currentLang();
+  const t = messages[code];
+  document.documentElement.lang = code;
+  document.documentElement.dir = 'ltr';
+  document.title = t.appTitle;
+  el('appTitle').textContent = t.appTitle;
+  language.options[0].textContent = t.auto;
+  language.value = choice || 'auto';
+  for (const id of ['language', 'help', 'close']) {
+    const node = el(id);
+    if (node) node.setAttribute('aria-label', t[id]);
+  }
+  const more = el('moreApps');
+  if (more && t.moreAppsAria) more.setAttribute('aria-label', t.moreAppsAria);
+  for (const node of document.querySelectorAll('[data-text]')) {
+    const key = node.dataset.text;
+    if (Object.hasOwn(t, key)) node.textContent = t[key];
+  }
+  const fb = el('feedback');
+  if (fb) {
+    const ver = typeof RELEASE === 'string' ? RELEASE : '';
+    const params = new URLSearchParams({ app: 'vn-property-fee', v: ver, lang: code });
+    fb.setAttribute('href', 'https://peterkuo.github.io/webApps/feedback/?' + params.toString());
+  }
+  render();
+}
+
+language.onchange = () => {
+  choice = matchLanguage(language.value);
+  try {
+    if (choice) localStorage.setItem(storageKey, choice);
+    else localStorage.removeItem(storageKey);
+  } catch {}
+  if (location.protocol !== 'file:') {
+    const url = new URL(location.href);
+    url.searchParams.delete('lang');
+    history.replaceState(null, '', url);
+  }
+  translate();
+};
+
+window.addEventListener('languagechange', () => { if (!choice) translate(); });
+el('help').onclick = () => dialog.showModal();
+
+function svgEl(tag, attrs = {}, text = '') {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, String(v));
+  if (text) node.textContent = text;
+  return node;
+}
+
+const MIN_LOG_BIL = Math.log10(0.1);
+const MAX_LOG_BIL = Math.log10(350);
+
+function renderChart(result) {
+  const svg = el('rateSvg');
+  if (!svg) return;
+  const W = 640;
+  const H = 210;
+  const pad = { top: 26, right: 20, bottom: 28, left: 48 };
+  const plotW = W - pad.left - pad.right;
+  const plotH = H - pad.top - pad.bottom;
+
+  const maxPct = result.config.pitExempt ? 1.0 : 3.0;
+  const minPct = 0;
+
+  const xOf = bil => {
+    const clamped = Math.min(350, Math.max(0.1, bil));
+    const ratio = (Math.log10(clamped) - MIN_LOG_BIL) / (MAX_LOG_BIL - MIN_LOG_BIL);
+    return pad.left + ratio * plotW;
+  };
+  const yOf = pct => pad.top + (1 - (Math.min(maxPct, Math.max(minPct, pct)) - minPct) / (maxPct - minPct)) * plotH;
+
+  const nodes = [];
+
+  // Horizontal percentage gridlines
+  const ySteps = result.config.pitExempt ? [0, 0.25, 0.5, 0.75, 1.0] : [0, 0.5, 1.0, 1.5, 2.0, 2.5, 3.0];
+  for (const val of ySteps) {
+    const y = yOf(val);
+    nodes.push(svgEl('line', {
+      x1: pad.left, y1: y, x2: W - pad.right, y2: y,
+      stroke: '#e2dfd4', 'stroke-width': 1
+    }));
+    nodes.push(svgEl('text', {
+      x: pad.left - 8, y: y + 4,
+      'text-anchor': 'end', fill: '#58655e', 'font-size': 11
+    }, val.toFixed(result.config.pitExempt ? 2 : 1) + '%'));
+  }
+
+  // Log-spaced X-axis valuation labels
+  const xTicks = [
+    { bil: 0.1, label: '0.1B' },
+    { bil: 1, label: '1B' },
+    { bil: 3, label: '3B' },
+    { bil: 10, label: '10B' },
+    { bil: 30, label: '30B' },
+    { bil: 100, label: '100B' },
+    { bil: 300, label: '300B' }
+  ];
+  for (const tk of xTicks) {
+    const x = xOf(tk.bil);
+    nodes.push(svgEl('line', {
+      x1: x, y1: pad.top, x2: x, y2: H - pad.bottom,
+      stroke: '#ece9df', 'stroke-width': 1
+    }));
+    nodes.push(svgEl('text', {
+      x, y: H - 8, 'text-anchor': 'middle', fill: '#58655e', 'font-size': 11
+    }, tk.label));
+  }
+
+  // 100B VND Registration Fee Cap marker (500M VND ceiling)
+  const capX = xOf(100);
+  nodes.push(svgEl('line', {
+    x1: capX, y1: pad.top, x2: capX, y2: H - pad.bottom,
+    stroke: '#b86826', 'stroke-width': 1.6, 'stroke-dasharray': '4 3'
+  }));
+  nodes.push(svgEl('text', {
+    x: capX - 4, y: 15,
+    'text-anchor': 'end', fill: '#b86826', 'font-size': 10.5, 'font-weight': 700
+  }, '500M Cap @ 100B'));
+
+  // Effective fee % polyline
+  const curve = buildEffectiveCurve(result.config.pitExempt);
+  const pts = curve.map(p => `${xOf(p.bil).toFixed(1)},${yOf(p.effectivePct).toFixed(1)}`).join(' ');
+  nodes.push(svgEl('polyline', {
+    fill: 'none', stroke: '#24473c', 'stroke-width': 2.6,
+    'stroke-linejoin': 'round', points: pts
+  }));
+
+  // Active valuation marker
+  const activeBil = result.taxBaseVnd / BILLION;
+  const ax = xOf(activeBil);
+  const ay = yOf(result.effectivePct);
+  nodes.push(svgEl('line', {
+    x1: ax, y1: pad.top, x2: ax, y2: H - pad.bottom,
+    stroke: '#222d27', 'stroke-width': 1, 'stroke-opacity': 0.35
+  }));
+  nodes.push(svgEl('circle', {
+    cx: ax, cy: ay, r: 6,
+    fill: '#fffef9', stroke: '#24473c', 'stroke-width': 2.6
+  }));
+
+  svg.replaceChildren(...nodes);
+}
+
+function notaryRuleText(tierIndex, lang) {
+  const formulasEn = {
+    1: '50,000 VND flat (<50M)',
+    2: '100,000 VND flat (50M–100M)',
+    3: '0.1% of value (100M–1B)',
+    4: '1M + 0.06% over 1B (1B–3B)',
+    5: '2.2M + 0.05% over 3B (3B–5B)',
+    6: '3.2M + 0.04% over 5B (5B–10B)',
+    7: '5.2M + 0.03% over 10B (10B–100B)',
+    8: '32.2M + 0.02% over 100B, cap 70M'
+  };
+  const formulasVi = {
+    1: '50.000 đ cố định (<50tr)',
+    2: '100.000 đ cố định (50tr–100tr)',
+    3: '0,1% giá trị (100tr–1 tỷ)',
+    4: '1tr + 0,06% phần vượt 1 tỷ',
+    5: '2,2tr + 0,05% phần vượt 3 tỷ',
+    6: '3,2tr + 0,04% phần vượt 5 tỷ',
+    7: '5,2tr + 0,03% phần vượt 10 tỷ',
+    8: '32,2tr + 0,02% vượt 100 tỷ (trần 70tr)'
+  };
+  return (lang === 'vi' ? formulasVi : formulasEn)[tierIndex] || '';
+}
+
+function renderTierTable(activeTier, lang) {
+  const tbody = el('tierTableBody');
+  if (!tbody) return;
+  const rows = [];
+  for (const tier of NOTARY_TIERS) {
+    const tr = document.createElement('tr');
+    if (tier.id === activeTier) tr.className = 'active-tier';
+    const tdRange = document.createElement('td');
+    tdRange.textContent = (lang === 'vi' ? 'Bậc ' : 'Tier ') + tier.id + ' · ' + tier.label;
+    const tdFormula = document.createElement('td');
+    tdFormula.textContent = notaryRuleText(tier.id, lang);
+    tr.append(tdRange, tdFormula);
+    rows.push(tr);
+  }
+  tbody.replaceChildren(...rows);
+}
+
+function render() {
+  const code = currentLang();
+  const t = messages[code];
+  const result = evaluateTransfer(state);
+  state = result.config;
+
+  // Status pill
+  const pill = el('statusPill');
+  if (result.config.pitExempt && result.config.splitMode === 'standard') {
+    pill.dataset.mode = 'exempt';
+    pill.textContent = t.pillExempt;
+  } else if (result.config.splitMode === 'buyerAll') {
+    pill.dataset.mode = 'buyerAll';
+    pill.textContent = t.pillBuyerAll;
+  } else if (result.config.splitMode === 'buyerRegNotary') {
+    pill.dataset.mode = 'standard';
+    pill.textContent = t.pillBuyerRegNotary;
+  } else {
+    pill.dataset.mode = 'standard';
+    pill.textContent = t.pillStandard;
+  }
+
+  // Hero metrics
+  el('totalFeeValue').textContent = formatVnd(result.totalFee);
+  el('effectiveRateValue').textContent = t.effectiveRate.replace('{pct}', result.effectivePct.toFixed(2));
+  el('buyerBar').style.width = result.buyerPct.toFixed(1) + '%';
+  el('sellerBar').style.width = result.sellerPct.toFixed(1) + '%';
+  el('buyerTotalValue').textContent = formatVnd(result.buyerTotal);
+  el('sellerTotalValue').textContent = formatVnd(result.sellerTotal);
+  el('taxBaseValue').textContent = formatVndPlain(result.taxBaseVnd) + ' VND';
+  el('stateFloorBadge').hidden = !result.usedStateFloor;
+
+  // Inputs sync
+  const priceInput = el('priceBil');
+  if (document.activeElement !== priceInput) priceInput.value = String(state.contractBil);
+  el('priceRange').value = String(Math.min(30, Math.max(0.5, state.contractBil)));
+  el('priceEquiv').textContent = t.priceEquiv.replace('{vnd}', formatVndPlain(result.contractVnd));
+
+  const floorInput = el('stateFloorBil');
+  if (floorInput && document.activeElement !== floorInput) {
+    floorInput.value = String(state.stateFloorBil);
+  }
+
+  // Active button states
+  for (const btn of document.querySelectorAll('[data-preset]')) {
+    btn.setAttribute('aria-pressed', String(Math.abs(Number(btn.dataset.preset) - state.contractBil) < 0.001));
+  }
+  for (const btn of document.querySelectorAll('[data-split]')) {
+    btn.setAttribute('aria-pressed', String(btn.dataset.split === state.splitMode));
+  }
+  for (const btn of document.querySelectorAll('[data-pit]')) {
+    const isExemptBtn = btn.dataset.pit === 'exempt';
+    btn.setAttribute('aria-pressed', String(isExemptBtn === state.pitExempt));
+  }
+
+  // Itemized breakdown
+  el('regFeeVal').textContent = formatVnd(result.reg.fee);
+  el('regCapBadge').hidden = !result.reg.capped;
+
+  el('pitFeeVal').textContent = formatVnd(result.pit.fee);
+  el('pitRuleText').textContent = result.pit.exempt ? t.pitFeeRuleExempt : t.pitFeeRuleStd;
+
+  el('notaryFeeVal').textContent = formatVnd(result.notary.fee);
+  el('notaryCapBadge').hidden = !result.notary.capped;
+  el('notaryTierRule').textContent = t.notaryTierTag
+    .replace('{t}', String(result.notary.tierIndex))
+    .replace('{rule}', notaryRuleText(result.notary.tierIndex, code));
+
+  renderTierTable(result.notary.tierIndex, code);
+  renderChart(result);
+}
+
+// Event wiring
+function updatePriceBil(nextBil) {
+  state = normalizeConfig({ ...state, contractBil: nextBil });
+  saveState();
+  render();
+}
+
+for (const btn of document.querySelectorAll('[data-preset]')) {
+  btn.onclick = () => updatePriceBil(Number(btn.dataset.preset));
+}
+
+el('priceDown').onclick = () => updatePriceBil(Math.max(0.04, state.contractBil - 0.5));
+el('priceUp').onclick = () => updatePriceBil(Math.min(500, state.contractBil + 0.5));
+el('priceBil').oninput = () => {
+  const v = Number(el('priceBil').value);
+  if (Number.isFinite(v) && v >= 0.04) updatePriceBil(v);
+};
+el('priceBil').onblur = () => { el('priceBil').value = String(state.contractBil); };
+el('priceRange').oninput = () => updatePriceBil(Number(el('priceRange').value));
+
+function updateFloorBil(nextFloor) {
+  state = normalizeConfig({ ...state, stateFloorBil: Math.max(0, nextFloor) });
+  saveState();
+  render();
+}
+
+el('floorDown').onclick = () => updateFloorBil(Math.max(0, state.stateFloorBil - 0.5));
+el('floorUp').onclick = () => updateFloorBil(Math.min(500, state.stateFloorBil + 0.5));
+el('stateFloorBil').oninput = () => {
+  const v = Number(el('stateFloorBil').value);
+  if (Number.isFinite(v) && v >= 0) updateFloorBil(v);
+};
+el('stateFloorBil').onblur = () => { el('stateFloorBil').value = String(state.stateFloorBil); };
+
+for (const btn of document.querySelectorAll('[data-split]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, splitMode: btn.dataset.split });
+    saveState();
+    render();
+  };
+}
+
+for (const btn of document.querySelectorAll('[data-pit]')) {
+  btn.onclick = () => {
+    state = normalizeConfig({ ...state, pitExempt: btn.dataset.pit === 'exempt' });
+    saveState();
+    render();
+  };
+}
+
+function scrubSvg(clientX) {
+  const svg = el('rateSvg');
+  if (!svg) return;
+  const rect = svg.getBoundingClientRect();
+  if (!rect.width) return;
+  const svgX = ((clientX - rect.left) / rect.width) * 640;
+  const ratio = Math.max(0, Math.min(1, (svgX - 48) / (640 - 48 - 20)));
+  const logVal = MIN_LOG_BIL + ratio * (MAX_LOG_BIL - MIN_LOG_BIL);
+  const bil = Math.round(Math.pow(10, logVal) * 10) / 10;
+  updatePriceBil(bil);
+}
+
+el('rateSvg').addEventListener('pointerdown', e => {
+  scrubSvg(e.clientX);
+});
+
+function buildSummaryText() {
+  const code = currentLang();
+  const t = messages[code];
+  const res = evaluateTransfer(state);
+  const modeMap = {
+    standard: t.splitStandard,
+    buyerAll: t.splitBuyerAll,
+    buyerRegNotary: t.splitBuyerRegNotary
+  };
+  return t.summaryTemplate
+    .replace('{mode}', modeMap[state.splitMode])
+    .replace('{price}', formatBil(res.taxBaseVnd / BILLION, code))
+    .replace('{vnd}', formatVndPlain(res.taxBaseVnd))
+    .replace('{total}', formatVndPlain(res.totalFee))
+    .replace('{pct}', res.effectivePct.toFixed(2))
+    .replace('{reg}', formatVndPlain(res.reg.fee))
+    .replace('{pit}', formatVndPlain(res.pit.fee))
+    .replace('{tier}', String(res.notary.tierIndex))
+    .replace('{notary}', formatVndPlain(res.notary.fee))
+    .replace('{buyer}', formatVndPlain(res.buyerTotal))
+    .replace('{seller}', formatVndPlain(res.sellerTotal));
+}
+
+el('shareBtn').onclick = async () => {
+  const t = messages[currentLang()];
+  const text = buildSummaryText();
+  if (typeof navigator.share === 'function') {
+    try {
+      await navigator.share({ title: t.summaryTitle, text });
+      return;
+    } catch (err) {
+      if (err && err.name === 'AbortError') return;
+    }
+  }
+  try {
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+      await navigator.clipboard.writeText(text);
+      showToast(t.shareCopied);
+    } else {
+      showToast(t.shareFailed);
+    }
+  } catch {
+    showToast(t.shareFailed);
+  }
+};
+
+el('resetBtn').onclick = () => {
+  lastUndoSnapshot = { ...state };
+  state = normalizeConfig(DEFAULT_STATE);
+  saveState();
+  render();
+  showToast(messages[currentLang()].resetDone, { durationMs: 4200, canUndo: true });
+};
+
+undoBtn.onclick = () => {
+  if (!lastUndoSnapshot) return;
+  state = normalizeConfig(lastUndoSnapshot);
+  lastUndoSnapshot = null;
+  saveState();
+  render();
+  clearTimeout(toastTimer);
+  toast.classList.remove('show', 'has-action');
+  undoBtn.hidden = true;
+  if (typeof toast.hidePopover === 'function') {
+    try { if (toast.matches(':popover-open')) toast.hidePopover(); } catch {}
+  }
+};
+
+document.addEventListener('keydown', event => {
+  if (event.key === '?' && !event.ctrlKey && !event.metaKey && !event.altKey) {
+    const tag = document.activeElement?.tagName;
+    if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT') return;
+    if (!dialog.open) {
+      event.preventDefault();
+      dialog.showModal();
+    }
+  }
+});
+
+window.addEventListener('error', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+window.addEventListener('unhandledrejection', () => {
+  showToast('Unexpected error. Use Reset if display looks wrong.', { durationMs: 3000 });
+});
+
+translate();
+</script>
+</body>
+</html>

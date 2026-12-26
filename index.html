@@ -1,0 +1,248 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="author" content="TaiOne">
+  <meta name="theme-color" content="#f5f3ec">
+  <meta name="description" content="Vietnam Real Estate Transfer & Registration Fee Calculator — 0.5% Lệ phí trước bạ (500M VND cap), 2% seller PIT, and Circular 257/2016 statutory notary fee tiers.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="VN Property Transfer Fees">
+  <meta property="og:description" content="Calculate Vietnam real estate closing costs offline: 0.5% registration fee (500M VND cap), 2% seller PIT, and statutory notary tiers.">
+  <title>VN Property Transfer Fees</title>
+  <!-- web:head -->
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/app-192.png">
+  <link rel="apple-touch-icon" href="./icons/app-180.png">
+  <link rel="stylesheet" href="./style.css">
+  <script defer src="./version.js"></script>
+  <script defer src="./locales.js"></script>
+  <script defer src="./calc.js"></script>
+  <script defer src="./app.js"></script>
+  <script defer src="./site.js"></script>
+  <script defer src="./download.js"></script>
+  <script defer src="./versions.js"></script>
+  <!-- /web:head -->
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand">
+        <div class="title-row">
+          <strong id="appTitle">VN Property Transfer Fees</strong>
+          <span class="region-badge" data-text="regionBadge">VN Only</span>
+        </div>
+        <span class="ver-wrap" dir="ltr">
+          <small id="version"></small>
+          <small class="beta-tag">· Beta</small>
+          <small class="byline">by TaiOne</small>
+        </span>
+      </div>
+      <div class="top-actions">
+        <select id="language" aria-label="Language"></select>
+        <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
+      </div>
+    </header>
+
+    <section class="card hero-card" aria-live="polite">
+      <div class="hero-head">
+        <span class="label" data-text="heroLabel">Estimated statutory closing costs</span>
+        <span id="statusPill" class="status-pill" data-mode="standard">Statutory split</span>
+      </div>
+      <div class="hero-metric">
+        <output id="totalFeeValue" dir="ltr">0 ₫</output>
+        <span id="effectiveRateValue" class="sub-metric">0.00%</span>
+      </div>
+      <div class="split-bar" aria-hidden="true">
+        <div id="buyerBar" class="split-seg split-buyer"></div>
+        <div id="sellerBar" class="split-seg split-seller"></div>
+      </div>
+      <div class="hero-split">
+        <div class="party-box">
+          <span class="party-dot dot-buyer" aria-hidden="true"></span>
+          <span class="muted" data-text="buyerLabel">Buyer pays</span>
+          <strong id="buyerTotalValue" class="num" dir="ltr">0 ₫</strong>
+        </div>
+        <div class="party-box party-right">
+          <span class="party-dot dot-seller" aria-hidden="true"></span>
+          <span class="muted" data-text="sellerLabel">Seller pays</span>
+          <strong id="sellerTotalValue" class="num" dir="ltr">0 ₫</strong>
+        </div>
+      </div>
+      <div class="hero-foot">
+        <span class="muted" data-text="valuationBaseLabel">Taxable valuation</span>
+        <div class="foot-val">
+          <span id="stateFloorBadge" class="floor-badge" hidden data-text="valuationStateTag">State price floor</span>
+          <strong id="taxBaseValue" class="num" dir="ltr">0 VND</strong>
+        </div>
+      </div>
+    </section>
+
+    <section class="card controls-card">
+      <div class="field">
+        <label for="priceBil" class="label" data-text="priceLabel">Property / contract price (Billion VND)</label>
+        <div class="preset-row" role="group" aria-label="Quick property prices">
+          <button type="button" class="pill-sm" data-preset="1.5">1.5B</button>
+          <button type="button" class="pill-sm" data-preset="3">3B</button>
+          <button type="button" class="pill-sm" data-preset="5">5B</button>
+          <button type="button" class="pill-sm" data-preset="10">10B</button>
+          <button type="button" class="pill-sm" data-preset="20">20B</button>
+          <button type="button" class="pill-sm" data-preset="100">100B</button>
+        </div>
+        <div class="stepper">
+          <button id="priceDown" type="button" aria-label="-0.5">−0.5</button>
+          <input id="priceBil" type="number" inputmode="decimal" min="0.04" max="500" step="0.1" value="3.5">
+          <button id="priceUp" type="button" aria-label="+0.5">+0.5</button>
+        </div>
+        <input id="priceRange" type="range" min="0.5" max="30" step="0.1" value="3.5" aria-label="Property price slider">
+        <small id="priceEquiv" class="muted num"></small>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="splitLabel">Cost allocation agreement</span>
+        <div class="split-grid" role="group">
+          <button type="button" class="mode-btn" data-split="standard" data-text="splitStandard">Standard split (50/50 Notary)</button>
+          <button type="button" class="mode-btn" data-split="buyerAll" data-text="splitBuyerAll">Buyer pays all (Bao sang tên)</button>
+          <button type="button" class="mode-btn" data-split="buyerRegNotary" data-text="splitBuyerRegNotary">Buyer: Reg + Notary · Seller: PIT</button>
+        </div>
+      </div>
+
+      <div class="field">
+        <span class="label" data-text="pitModeLabel">Seller 2% PIT status</span>
+        <div class="mode-row" role="group">
+          <button type="button" class="mode-btn" data-pit="standard" data-text="pitStandard">Standard 2% PIT</button>
+          <button type="button" class="mode-btn" data-pit="exempt" data-text="pitExempt">Sole house / Family exempt (0%)</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card breakdown-card">
+      <div class="chart-head">
+        <h2 class="chart-title" data-text="breakdownTitle">Statutory Breakdown</h2>
+      </div>
+
+      <div class="item-list">
+        <div class="item-row">
+          <div class="item-info">
+            <div class="item-title-line">
+              <strong data-text="regFeeTitle">Registration Fee (Lệ phí trước bạ)</strong>
+              <span id="regCapBadge" class="cap-badge" hidden data-text="capReached">Capped</span>
+            </div>
+            <small class="muted" data-text="regFeeRule">0.5% · Cap 500M VND (≥100B)</small>
+          </div>
+          <strong id="regFeeVal" class="item-amount num" dir="ltr">0 ₫</strong>
+        </div>
+
+        <div class="item-row">
+          <div class="item-info">
+            <strong data-text="pitFeeTitle">Personal Income Tax (Thuế TNCN)</strong>
+            <small id="pitRuleText" class="muted" data-text="pitFeeRuleStd">2.0% of valuation</small>
+          </div>
+          <strong id="pitFeeVal" class="item-amount num" dir="ltr">0 ₫</strong>
+        </div>
+
+        <div class="item-row">
+          <div class="item-info">
+            <div class="item-title-line">
+              <strong data-text="notaryFeeTitle">Statutory Notary Fee (Phí công chứng)</strong>
+              <span id="notaryCapBadge" class="cap-badge" hidden data-text="capReached">Capped</span>
+            </div>
+            <small id="notaryTierRule" class="muted"></small>
+          </div>
+          <strong id="notaryFeeVal" class="item-amount num" dir="ltr">0 ₫</strong>
+        </div>
+      </div>
+
+      <div class="chart-head chart-subhead">
+        <h3 class="chart-subtitle" data-text="chartTitle">Effective Total Cost Rate (0.1B – 350B VND)</h3>
+        <div class="legend" dir="ltr">
+          <span class="leg-item"><i class="swatch swatch-rate"></i><span data-text="chartLegendRate">Total %</span></span>
+          <span class="leg-item"><i class="swatch swatch-cap"></i><span data-text="chartLegendCap">500M Reg. Cap</span></span>
+        </div>
+      </div>
+
+      <div class="svg-wrap">
+        <svg id="rateSvg" viewBox="0 0 640 210" role="img" aria-label="Effective fee rate curve"></svg>
+      </div>
+
+      <div class="action-row">
+        <button id="shareBtn" type="button" class="btn-secondary">
+          <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><polyline points="16 6 12 2 8 6"/><line x1="12" y1="2" x2="12" y2="15"/></svg>
+          <span data-text="shareBtn">Share / Copy breakdown</span>
+        </button>
+        <button id="resetBtn" type="button" class="btn-ghost" data-text="resetBtn">Reset</button>
+      </div>
+      <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+    </section>
+  </main>
+
+  <dialog aria-labelledby="guide">
+    <form method="dialog">
+      <h2 id="guide" data-text="help">Help &amp; Fee Rules</h2>
+      <button id="close" aria-label="Close">×</button>
+    </form>
+
+    <section class="help-section">
+      <h3 data-text="stateFloorHeading">State Land Price List Floor (Bảng giá đất)</h3>
+      <label for="stateFloorBil" class="field-label" data-text="stateFloorLabel">Official state price floor (Billion VND, 0 = match contract)</label>
+      <div class="stepper floor-stepper">
+        <button id="floorDown" type="button" aria-label="-0.5">−0.5</button>
+        <input id="stateFloorBil" type="number" inputmode="decimal" min="0" max="500" step="0.1" value="0">
+        <button id="floorUp" type="button" aria-label="+0.5">+0.5</button>
+      </div>
+      <p data-text="stateFloorNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="tiersHeading">Circular 257/2016/TT-BTC Notary Fee Tiers</h3>
+      <div class="tier-table-wrap">
+        <table class="tier-table" dir="ltr">
+          <tbody id="tierTableBody"></tbody>
+        </table>
+      </div>
+      <p data-text="tiersNote"></p>
+    </section>
+
+    <section class="help-section">
+      <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
+      <p data-text="regionNotice"></p>
+    </section>
+
+    <!-- web:install -->
+    <button id="update" type="button" data-text="checkUpdate" hidden>Check for updates and install</button>
+    <p data-text="browserUpdates"></p>
+    <span id="updateStatus" role="status"></span>
+    <a id="offline" href="./offline.html" download="vn-property-fee.html">
+      <span data-text="download">Download offline HTML</span> <small dir="ltr">Ctrl+S · ⌘S</small>
+    </a>
+    <p data-text="downloadHelp"></p>
+    <details id="versions">
+      <summary data-text="pastTitle">Version history</summary>
+      <div class="current-version"><span data-text="pastCurrent">Current version</span> <bdi id="activeVersion" dir="ltr"></bdi></div>
+      <p data-text="pastHint"></p>
+      <p id="versionNotice" role="status" hidden></p>
+      <ul id="pastVersions"></ul>
+      <button id="allVersions" type="button" data-text="pastAll" hidden>Show all versions</button>
+    </details>
+    <h3>iPhone / iPad</h3>
+    <p data-text="installApple"></p>
+    <h3>Android</h3>
+    <p data-text="installAndroid"></p>
+    <!-- /web:install -->
+
+    <footer>
+      <p data-text="author"></p>
+      <div class="footer-links">
+        <a id="moreApps" href="https://peterkuo.github.io/webApps/" target="_blank" rel="noopener noreferrer" data-text="moreApps">More apps by TaiOne ↗</a>
+        <a id="feedback" href="https://peterkuo.github.io/webApps/feedback/?app=vn-property-fee&amp;lang=en" target="_blank" rel="noopener noreferrer" data-text="feedback">Report issue / suggestion / wish</a>
+        <a href="./LICENSE" dir="ltr">© 2026 TaiOne · MIT License</a>
+      </div>
+    </footer>
+  </dialog>
+
+  <div id="toast" popover="manual" role="status" aria-live="polite">
+    <span id="toastText"></span>
+    <button id="undoBtn" type="button" hidden data-text="undo">Undo</button>
+  </div>
+</body>
+</html>
