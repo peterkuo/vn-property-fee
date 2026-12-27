@@ -48,3 +48,5 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs vn-property-fee
 ## 已知限制與下一步
 - 各省市零星規費（*phí thẩm định hồ sơ*）及公證處額外代書／影印報酬（*thù lao công chứng*）因地而異，未計入法定合計。
 - 待 GH 發布員統一建倉、推送、啟用 Pages 並投遞 `directory-queue`；日後轉正（移除 `Beta`）前可補齊 5 角色黑盒假人驗貨（Persona QA）與實機 Safari / Chrome 安裝測試。
+
+- 2026-12-27 (v001): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
