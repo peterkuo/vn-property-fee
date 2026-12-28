@@ -50,3 +50,11 @@ node C:\projects\webApp\webapp-kit\tools\stability-smoke.mjs vn-property-fee
 - 待 GH 發布員統一建倉、推送、啟用 Pages 並投遞 `directory-queue`；日後轉正（移除 `Beta`）前可補齊 5 角色黑盒假人驗貨（Persona QA）與實機 Safari / Chrome 安裝測試。
 
 - 2026-12-27 (v001): 依 R105/R154 補齊 `[hidden] { display: none !important; }` / `#toast:not(:popover-open):not(.show)` 防護，`stability-lint` 0 錯誤與 `stability-smoke` 8/8 通過。
+
+## 2026-12-28 · v001 Beta · VN 首發前修繕（待獨立複驗與 GH 發布員）
+
+- 修正 priceBil 滑桿截斷與鍵盤步進。輸入 30、50、100，左右鍵一次應只移動 0.1 並回原值。
+- 語言選單移至說明，修正手機安全區、欄寬與桌機配置。年度資料見 calc.js 的 LAW_META，依 UTC+7 判斷複查日期，到期顯示黃條並保留試算。
+- verify 與 regression 共 21 項通過，嚴格 lint 0 錯誤 0 警告，smoke 8/8。Edge 桌機 1280×800、手機 390×844 模擬與操作截圖評審 2.1 得 93/100，零 P0／P1。R203 見下。
+- R105、R110、R099、R053、R203 通過。點快選或輸入即算，價格與底價無效時禁止分享。P2 費率曲線端點留白。
+- 保留原始 docs/REVIEW.md 作為早期設計紀錄。維持雙語 Beta、公開名稱 18 語，僅本機交付，待同一提交獨立通過後由 GH 發布員處理。

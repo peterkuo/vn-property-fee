@@ -90,7 +90,40 @@ function formatBil(bil, lang) {
   return lang === 'vi' ? `${num} tỷ` : `${num}B`;
 }
 
+function copyLocally(text) {
+  const area = document.createElement('textarea');
+  area.value = text;
+  area.readOnly = true;
+  area.style.cssText = 'position:fixed;top:0;opacity:0';
+  const previous = document.activeElement;
+  (document.querySelector('dialog[open]') || document.body).append(area);
+  try {
+    area.select();
+    return document.execCommand('copy');
+  } catch {
+    return false;
+  } finally {
+    area.remove();
+    previous?.focus({preventScroll: true});
+  }
+}
+
+function updateLawNotice() {
+  const banner = el('lawWarning');
+  banner.hidden = !needsLawReview();
+  banner.textContent = currentLang() === 'en'
+    ? 'Review due. Check the latest official guidance before using these estimates.'
+    : 'Đã đến hạn rà soát. Hãy kiểm tra thông báo chính thức mới nhất trước khi dùng kết quả.';
+  for (const node of document.querySelectorAll('.law-source')) {
+    node.textContent = LAW_META.taxYear + ' · ' + LAW_META.authority;
+    node.title = LAW_META.officialUrl;
+  }
+}
+document.addEventListener('visibilitychange', updateLawNotice);
+window.addEventListener('pageshow', updateLawNotice);
+
 function translate() {
+  updateLawNotice();
   const code = currentLang();
   const t = messages[code];
   document.documentElement.lang = code;
@@ -142,8 +175,8 @@ function svgEl(tag, attrs = {}, text = '') {
   return node;
 }
 
-const MIN_LOG_BIL = Math.log10(0.1);
-const MAX_LOG_BIL = Math.log10(350);
+const MIN_LOG_BIL = Math.log10(0.04);
+const MAX_LOG_BIL = Math.log10(500);
 
 function renderChart(result) {
   const svg = el('rateSvg');
@@ -158,7 +191,7 @@ function renderChart(result) {
   const minPct = 0;
 
   const xOf = bil => {
-    const clamped = Math.min(350, Math.max(0.1, bil));
+    const clamped = Math.min(500, Math.max(0.04, bil));
     const ratio = (Math.log10(clamped) - MIN_LOG_BIL) / (MAX_LOG_BIL - MIN_LOG_BIL);
     return pad.left + ratio * plotW;
   };
@@ -277,6 +310,20 @@ function renderTierTable(activeTier, lang) {
   tbody.replaceChildren(...rows);
 }
 
+function validateAmounts() {
+  const bad = document.querySelector('input[type=number]:invalid');
+  const error = el('entryError');
+  error.hidden = !bad;
+  document.querySelector('.hero-card').hidden = !!bad;
+  document.querySelector('.breakdown-card').hidden = !!bad;
+  el('shareBtn').disabled = !!bad;
+  el('floorError').hidden = el('stateFloorBil').validity.valid;
+  if (bad) {
+    const label = document.querySelector('label[for="' + bad.id + '"]');
+    error.textContent = (label?.textContent || bad.id) + ' · ' + bad.min + '–' + bad.max;
+  }
+}
+
 function render() {
   const code = currentLang();
   const t = messages[code];
@@ -312,7 +359,11 @@ function render() {
   // Inputs sync
   const priceInput = el('priceBil');
   if (document.activeElement !== priceInput) priceInput.value = String(state.contractBil);
-  el('priceRange').value = String(Math.min(30, Math.max(0.5, state.contractBil)));
+  const slider = el('priceRange');
+  const bounds = sliderBounds(state.contractBil);
+  slider.min = String(bounds.min < 0.04 ? Number((bounds.min + 0.1).toFixed(3)) : bounds.min);
+  slider.max = String(Math.max(Number(slider.max), bounds.max));
+  slider.value = String(state.contractBil);
   el('priceEquiv').textContent = t.priceEquiv.replace('{vnd}', formatVndPlain(result.contractVnd));
 
   const floorInput = el('stateFloorBil');
@@ -347,6 +398,7 @@ function render() {
 
   renderTierTable(result.notary.tierIndex, code);
   renderChart(result);
+  validateAmounts();
 }
 
 // Event wiring
@@ -363,10 +415,10 @@ for (const btn of document.querySelectorAll('[data-preset]')) {
 el('priceDown').onclick = () => updatePriceBil(Math.max(0.04, state.contractBil - 0.5));
 el('priceUp').onclick = () => updatePriceBil(Math.min(500, state.contractBil + 0.5));
 el('priceBil').oninput = () => {
+  if (!el('priceBil').validity.valid) return validateAmounts();
   const v = Number(el('priceBil').value);
   if (Number.isFinite(v) && v >= 0.04) updatePriceBil(v);
 };
-el('priceBil').onblur = () => { el('priceBil').value = String(state.contractBil); };
 el('priceRange').oninput = () => updatePriceBil(Number(el('priceRange').value));
 
 function updateFloorBil(nextFloor) {
@@ -378,10 +430,10 @@ function updateFloorBil(nextFloor) {
 el('floorDown').onclick = () => updateFloorBil(Math.max(0, state.stateFloorBil - 0.5));
 el('floorUp').onclick = () => updateFloorBil(Math.min(500, state.stateFloorBil + 0.5));
 el('stateFloorBil').oninput = () => {
+  if (!el('stateFloorBil').validity.valid) return validateAmounts();
   const v = Number(el('stateFloorBil').value);
   if (Number.isFinite(v) && v >= 0) updateFloorBil(v);
 };
-el('stateFloorBil').onblur = () => { el('stateFloorBil').value = String(state.stateFloorBil); };
 
 for (const btn of document.querySelectorAll('[data-split]')) {
   btn.onclick = () => {
@@ -454,10 +506,10 @@ el('shareBtn').onclick = async () => {
       await navigator.clipboard.writeText(text);
       showToast(t.shareCopied);
     } else {
-      showToast(t.shareFailed);
+      showToast(copyLocally(text) ? t.shareCopied : t.shareFailed);
     }
   } catch {
-    showToast(t.shareFailed);
+    showToast(copyLocally(text) ? t.shareCopied : t.shareFailed);
   }
 };
 

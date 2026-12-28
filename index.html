@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html data-region="VN" lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -39,10 +39,10 @@
         </span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
+    <p id="lawWarning" role="status" hidden></p>
 
     <section class="card hero-card" aria-live="polite">
       <div class="hero-head">
@@ -79,6 +79,7 @@
     </section>
 
     <section class="card controls-card">
+      <small id="entryError" role="alert" hidden></small>
       <div class="field">
         <label for="priceBil" class="label" data-text="priceLabel">Property / contract price (Billion VND)</label>
         <div class="preset-row" role="group" aria-label="Quick property prices">
@@ -91,10 +92,10 @@
         </div>
         <div class="stepper">
           <button id="priceDown" type="button" aria-label="-0.5">−0.5</button>
-          <input id="priceBil" type="number" inputmode="decimal" min="0.04" max="500" step="0.1" value="3.5">
+          <input size="1" id="priceBil" type="number" required inputmode="decimal" min="0.04" max="500" step="0.001" value="3.5">
           <button id="priceUp" type="button" aria-label="+0.5">+0.5</button>
         </div>
-        <input id="priceRange" type="range" min="0.5" max="30" step="0.1" value="3.5" aria-label="Property price slider">
+        <input size="1" id="priceRange" type="range" min="0" max="30" step="0.1" value="3.5" aria-label="Property price slider">
         <small id="priceEquiv" class="muted num"></small>
       </div>
 
@@ -173,6 +174,7 @@
         <button id="resetBtn" type="button" class="btn-ghost" data-text="resetBtn">Reset</button>
       </div>
       <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+      <small class="law-source"></small>
     </section>
   </main>
 
@@ -181,15 +183,17 @@
       <h2 id="guide" data-text="help">Help &amp; Fee Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <select id="language" aria-label="Language"></select>
 
     <section class="help-section">
       <h3 data-text="stateFloorHeading">State Land Price List Floor (Bảng giá đất)</h3>
       <label for="stateFloorBil" class="field-label" data-text="stateFloorLabel">Official state price floor (Billion VND, 0 = match contract)</label>
       <div class="stepper floor-stepper">
         <button id="floorDown" type="button" aria-label="-0.5">−0.5</button>
-        <input id="stateFloorBil" type="number" inputmode="decimal" min="0" max="500" step="0.1" value="0">
+        <input size="1" id="stateFloorBil" type="number" required inputmode="decimal" min="0" max="500" step="0.001" value="0">
         <button id="floorUp" type="button" aria-label="+0.5">+0.5</button>
       </div>
+      <small id="floorError" role="alert" hidden>0–500 · Δ 0.001</small>
       <p data-text="stateFloorNote"></p>
     </section>
 
@@ -206,6 +210,7 @@
     <section class="help-section">
       <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
       <p data-text="regionNotice"></p>
+      <small class="law-source"></small>
     </section>
 
     <!-- web:install -->

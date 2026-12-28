@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="en">
+<html data-region="VN" lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -34,12 +34,12 @@
 
 * { box-sizing: border-box }
 
-:root { --top-gap: 40px }
+:root { --top-gap: 16px }
 @supports (height: 1svh) {
-  :root { --top-gap: clamp(40px, 6svh, 72px) }
+  :root { --top-gap: clamp(12px, 2svh, 24px) }
 }
 @media (max-height: 500px) {
-  :root { --top-gap: 28px }
+  :root { --top-gap: 10px }
 }
 
 body {
@@ -48,6 +48,7 @@ body {
   min-height: 100vh;
   min-height: 100dvh;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   justify-items: center;
 }
 
@@ -55,6 +56,7 @@ main {
   width: min(100%, 48rem);
   min-width: 0;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   align-content: start;
 }
@@ -145,6 +147,7 @@ button:active { filter: brightness(0.92) }
   border-radius: var(--radius);
   padding: 14px 16px;
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 12px;
   min-width: 0;
 }
@@ -269,6 +272,7 @@ button:active { filter: brightness(0.92) }
 
 .field {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 6px;
   min-width: 0;
 }
@@ -381,6 +385,7 @@ input[type="range"] {
 
 .item-list {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 8px;
 }
 
@@ -397,6 +402,7 @@ input[type="range"] {
 
 .item-info {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 2px;
   min-width: 0;
 }
@@ -626,6 +632,43 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
     scroll-behavior: auto !important;
   }
 }
+
+#lawWarning {
+  margin: 0;
+  padding: 8px 12px;
+  color: #644607;
+  background: #fff2bf;
+  border-radius: 10px;
+  font-size: .9rem;
+}
+.law-source { color: var(--muted); font-size: .78rem; overflow-wrap: anywhere }
+dialog #language { width: 100%; margin-block: 6px }
+input, output, .num { min-width: 0; font-variant-numeric: tabular-nums }
+output, .num { overflow-wrap: anywhere }
+.topbar { flex-wrap: nowrap }
+.brand { flex: 1 }
+@media (max-width: 600px) {
+  :root { --top-gap: 10px }
+  .title-row { gap: 4px; flex-wrap: nowrap }
+  .title-row strong { font-size: clamp(.87rem, 4vw, 1rem); line-height: 1.15 }
+  .region-badge { display: none }
+  .card { padding: 12px; gap: 9px }
+}
+@media (min-width: 980px) {
+  main {
+    width: min(100%, 73rem);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+  }
+  .topbar, #lawWarning, .mode-tabs { grid-column: 1 / -1 }
+  .hero-card { grid-column: 1 }
+  .controls-card { grid-column: 1 }
+  main > section.card:last-of-type { grid-column: 2; grid-row: 3 / span 2 }
+  #lawWarning[hidden] ~ section.card:last-of-type { grid-row: 2 / span 2 }
+}
+
+#entryError, #floorError { color: #96301b }
+input:invalid { outline: 2px solid #96301b }
 </style>
 </head>
 <body>
@@ -643,10 +686,10 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
         </span>
       </div>
       <div class="top-actions">
-        <select id="language" aria-label="Language"></select>
         <button id="help" type="button" aria-label="Help" aria-haspopup="dialog">?</button>
       </div>
     </header>
+    <p id="lawWarning" role="status" hidden></p>
 
     <section class="card hero-card" aria-live="polite">
       <div class="hero-head">
@@ -683,6 +726,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
     </section>
 
     <section class="card controls-card">
+      <small id="entryError" role="alert" hidden></small>
       <div class="field">
         <label for="priceBil" class="label" data-text="priceLabel">Property / contract price (Billion VND)</label>
         <div class="preset-row" role="group" aria-label="Quick property prices">
@@ -695,10 +739,10 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
         </div>
         <div class="stepper">
           <button id="priceDown" type="button" aria-label="-0.5">−0.5</button>
-          <input id="priceBil" type="number" inputmode="decimal" min="0.04" max="500" step="0.1" value="3.5">
+          <input size="1" id="priceBil" type="number" required inputmode="decimal" min="0.04" max="500" step="0.001" value="3.5">
           <button id="priceUp" type="button" aria-label="+0.5">+0.5</button>
         </div>
-        <input id="priceRange" type="range" min="0.5" max="30" step="0.1" value="3.5" aria-label="Property price slider">
+        <input size="1" id="priceRange" type="range" min="0" max="30" step="0.1" value="3.5" aria-label="Property price slider">
         <small id="priceEquiv" class="muted num"></small>
       </div>
 
@@ -777,6 +821,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
         <button id="resetBtn" type="button" class="btn-ghost" data-text="resetBtn">Reset</button>
       </div>
       <p id="disclaimerShort" class="disclaimer" data-text="disclaimerShort"></p>
+      <small class="law-source"></small>
     </section>
   </main>
 
@@ -785,15 +830,17 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
       <h2 id="guide" data-text="help">Help &amp; Fee Rules</h2>
       <button id="close" aria-label="Close">×</button>
     </form>
+    <select id="language" aria-label="Language"></select>
 
     <section class="help-section">
       <h3 data-text="stateFloorHeading">State Land Price List Floor (Bảng giá đất)</h3>
       <label for="stateFloorBil" class="field-label" data-text="stateFloorLabel">Official state price floor (Billion VND, 0 = match contract)</label>
       <div class="stepper floor-stepper">
         <button id="floorDown" type="button" aria-label="-0.5">−0.5</button>
-        <input id="stateFloorBil" type="number" inputmode="decimal" min="0" max="500" step="0.1" value="0">
+        <input size="1" id="stateFloorBil" type="number" required inputmode="decimal" min="0" max="500" step="0.001" value="0">
         <button id="floorUp" type="button" aria-label="+0.5">+0.5</button>
       </div>
+      <small id="floorError" role="alert" hidden>0–500 · Δ 0.001</small>
       <p data-text="stateFloorNote"></p>
     </section>
 
@@ -810,6 +857,7 @@ pre { white-space: pre-wrap; overflow-wrap: anywhere }
     <section class="help-section">
       <h3 data-text="regionHeading">Applicable Region &amp; Disclaimer</h3>
       <p data-text="regionNotice"></p>
+      <small class="law-source"></small>
     </section>
 
     <p data-text="fixedVersion"></p>
@@ -1037,6 +1085,29 @@ if (typeof module !== 'undefined') module.exports = { messages, matchLanguage, d
 <script>
 'use strict';
 
+// Annual review is a maintenance checkpoint, not a statutory sunset.
+const LAW_META = Object.freeze({
+  region: 'VN',
+  taxYear: 2026,
+  effectiveFrom: '2022-03-01',
+  reviewDue: '2026-12-31',
+  authority: "Chính phủ · 10/2022/NĐ-CP",
+  officialUrl: 'https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/8/33-vbhn-btc.pdf'
+});
+
+// Anchor the native step grid at the entered value, including off-grid amounts.
+function sliderBounds(value) {
+  const step = 0.1;
+  const min = Number(((Math.round(value * 1000) % 100) / 1000).toFixed(3));
+  const max = Math.min(500, Math.max(30, Math.ceil(value / 30) * 30));
+  return { min, max };
+}
+
+function needsLawReview(now = new Date()) {
+  // Both jurisdictions use UTC+7, including at the year boundary.
+  return new Date(now.getTime() + 7 * 3600000).toISOString().slice(0, 10) > LAW_META.reviewDue;
+}
+
 // Vietnam Statutory Real Estate Transfer Fee Model (2025-2026)
 // - Registration Fee (Lệ phí trước bạ): Decree 10/2022/NĐ-CP — 0.5%, cap 500,000,000 VND
 // - Personal Income Tax (Thuế TNCN): Circular 111/2013/TT-BTC — 2.0% gross (0% if sole house / direct family)
@@ -1192,6 +1263,7 @@ function buildEffectiveCurve(pitExempt = false) {
 
 if (typeof module !== 'undefined') {
   module.exports = {
+    LAW_META, needsLawReview, sliderBounds,
     BILLION,
     MILLION,
     REG_FEE_RATE,
@@ -1301,7 +1373,40 @@ function formatBil(bil, lang) {
   return lang === 'vi' ? `${num} tỷ` : `${num}B`;
 }
 
+function copyLocally(text) {
+  const area = document.createElement('textarea');
+  area.value = text;
+  area.readOnly = true;
+  area.style.cssText = 'position:fixed;top:0;opacity:0';
+  const previous = document.activeElement;
+  (document.querySelector('dialog[open]') || document.body).append(area);
+  try {
+    area.select();
+    return document.execCommand('copy');
+  } catch {
+    return false;
+  } finally {
+    area.remove();
+    previous?.focus({preventScroll: true});
+  }
+}
+
+function updateLawNotice() {
+  const banner = el('lawWarning');
+  banner.hidden = !needsLawReview();
+  banner.textContent = currentLang() === 'en'
+    ? 'Review due. Check the latest official guidance before using these estimates.'
+    : 'Đã đến hạn rà soát. Hãy kiểm tra thông báo chính thức mới nhất trước khi dùng kết quả.';
+  for (const node of document.querySelectorAll('.law-source')) {
+    node.textContent = LAW_META.taxYear + ' · ' + LAW_META.authority;
+    node.title = LAW_META.officialUrl;
+  }
+}
+document.addEventListener('visibilitychange', updateLawNotice);
+window.addEventListener('pageshow', updateLawNotice);
+
 function translate() {
+  updateLawNotice();
   const code = currentLang();
   const t = messages[code];
   document.documentElement.lang = code;
@@ -1353,8 +1458,8 @@ function svgEl(tag, attrs = {}, text = '') {
   return node;
 }
 
-const MIN_LOG_BIL = Math.log10(0.1);
-const MAX_LOG_BIL = Math.log10(350);
+const MIN_LOG_BIL = Math.log10(0.04);
+const MAX_LOG_BIL = Math.log10(500);
 
 function renderChart(result) {
   const svg = el('rateSvg');
@@ -1369,7 +1474,7 @@ function renderChart(result) {
   const minPct = 0;
 
   const xOf = bil => {
-    const clamped = Math.min(350, Math.max(0.1, bil));
+    const clamped = Math.min(500, Math.max(0.04, bil));
     const ratio = (Math.log10(clamped) - MIN_LOG_BIL) / (MAX_LOG_BIL - MIN_LOG_BIL);
     return pad.left + ratio * plotW;
   };
@@ -1488,6 +1593,20 @@ function renderTierTable(activeTier, lang) {
   tbody.replaceChildren(...rows);
 }
 
+function validateAmounts() {
+  const bad = document.querySelector('input[type=number]:invalid');
+  const error = el('entryError');
+  error.hidden = !bad;
+  document.querySelector('.hero-card').hidden = !!bad;
+  document.querySelector('.breakdown-card').hidden = !!bad;
+  el('shareBtn').disabled = !!bad;
+  el('floorError').hidden = el('stateFloorBil').validity.valid;
+  if (bad) {
+    const label = document.querySelector('label[for="' + bad.id + '"]');
+    error.textContent = (label?.textContent || bad.id) + ' · ' + bad.min + '–' + bad.max;
+  }
+}
+
 function render() {
   const code = currentLang();
   const t = messages[code];
@@ -1523,7 +1642,11 @@ function render() {
   // Inputs sync
   const priceInput = el('priceBil');
   if (document.activeElement !== priceInput) priceInput.value = String(state.contractBil);
-  el('priceRange').value = String(Math.min(30, Math.max(0.5, state.contractBil)));
+  const slider = el('priceRange');
+  const bounds = sliderBounds(state.contractBil);
+  slider.min = String(bounds.min < 0.04 ? Number((bounds.min + 0.1).toFixed(3)) : bounds.min);
+  slider.max = String(Math.max(Number(slider.max), bounds.max));
+  slider.value = String(state.contractBil);
   el('priceEquiv').textContent = t.priceEquiv.replace('{vnd}', formatVndPlain(result.contractVnd));
 
   const floorInput = el('stateFloorBil');
@@ -1558,6 +1681,7 @@ function render() {
 
   renderTierTable(result.notary.tierIndex, code);
   renderChart(result);
+  validateAmounts();
 }
 
 // Event wiring
@@ -1574,10 +1698,10 @@ for (const btn of document.querySelectorAll('[data-preset]')) {
 el('priceDown').onclick = () => updatePriceBil(Math.max(0.04, state.contractBil - 0.5));
 el('priceUp').onclick = () => updatePriceBil(Math.min(500, state.contractBil + 0.5));
 el('priceBil').oninput = () => {
+  if (!el('priceBil').validity.valid) return validateAmounts();
   const v = Number(el('priceBil').value);
   if (Number.isFinite(v) && v >= 0.04) updatePriceBil(v);
 };
-el('priceBil').onblur = () => { el('priceBil').value = String(state.contractBil); };
 el('priceRange').oninput = () => updatePriceBil(Number(el('priceRange').value));
 
 function updateFloorBil(nextFloor) {
@@ -1589,10 +1713,10 @@ function updateFloorBil(nextFloor) {
 el('floorDown').onclick = () => updateFloorBil(Math.max(0, state.stateFloorBil - 0.5));
 el('floorUp').onclick = () => updateFloorBil(Math.min(500, state.stateFloorBil + 0.5));
 el('stateFloorBil').oninput = () => {
+  if (!el('stateFloorBil').validity.valid) return validateAmounts();
   const v = Number(el('stateFloorBil').value);
   if (Number.isFinite(v) && v >= 0) updateFloorBil(v);
 };
-el('stateFloorBil').onblur = () => { el('stateFloorBil').value = String(state.stateFloorBil); };
 
 for (const btn of document.querySelectorAll('[data-split]')) {
   btn.onclick = () => {
@@ -1665,10 +1789,10 @@ el('shareBtn').onclick = async () => {
       await navigator.clipboard.writeText(text);
       showToast(t.shareCopied);
     } else {
-      showToast(t.shareFailed);
+      showToast(copyLocally(text) ? t.shareCopied : t.shareFailed);
     }
   } catch {
-    showToast(t.shareFailed);
+    showToast(copyLocally(text) ? t.shareCopied : t.shareFailed);
   }
 };
 

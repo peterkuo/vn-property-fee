@@ -1,5 +1,28 @@
 'use strict';
 
+// Annual review is a maintenance checkpoint, not a statutory sunset.
+const LAW_META = Object.freeze({
+  region: 'VN',
+  taxYear: 2026,
+  effectiveFrom: '2022-03-01',
+  reviewDue: '2026-12-31',
+  authority: "Chính phủ · 10/2022/NĐ-CP",
+  officialUrl: 'https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/8/33-vbhn-btc.pdf'
+});
+
+// Anchor the native step grid at the entered value, including off-grid amounts.
+function sliderBounds(value) {
+  const step = 0.1;
+  const min = Number(((Math.round(value * 1000) % 100) / 1000).toFixed(3));
+  const max = Math.min(500, Math.max(30, Math.ceil(value / 30) * 30));
+  return { min, max };
+}
+
+function needsLawReview(now = new Date()) {
+  // Both jurisdictions use UTC+7, including at the year boundary.
+  return new Date(now.getTime() + 7 * 3600000).toISOString().slice(0, 10) > LAW_META.reviewDue;
+}
+
 // Vietnam Statutory Real Estate Transfer Fee Model (2025-2026)
 // - Registration Fee (Lệ phí trước bạ): Decree 10/2022/NĐ-CP — 0.5%, cap 500,000,000 VND
 // - Personal Income Tax (Thuế TNCN): Circular 111/2013/TT-BTC — 2.0% gross (0% if sole house / direct family)
@@ -155,6 +178,7 @@ function buildEffectiveCurve(pitExempt = false) {
 
 if (typeof module !== 'undefined') {
   module.exports = {
+    LAW_META, needsLawReview, sliderBounds,
     BILLION,
     MILLION,
     REG_FEE_RATE,
