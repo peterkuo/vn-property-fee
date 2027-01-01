@@ -32,6 +32,5 @@
 
 ## 📥 第四層：近期討論收件區（待壓縮）
 
-（目前無）
-
 - 2026-12-28 · 修正 priceBil 滑桿截斷與鍵盤步進。輸入 30、50、100，左右鍵一次應只移動 0.1 並回原值。 法規複查日依適用地區日曆判定，與法定失效日分開。
+- 2027-01-01 · **A 軌 `calculator-kit` 同位取代（v003 Beta）**：以 BigInt DAG（`tools/calculator-kit/descriptor.json`、`tier.whole` 連續截距表、`lookup.range`、`round.clamp`）取代舊手寫公式，`calc.js` 保留原匯出介面作為薄型轉接層。關鍵踩坑：① `stability-lint` 透過靜態正則檢查 `calc.js` 的 `LAW_META` 字面欄位，展開物件 `{ ..._calcDescriptor.LAW_META }` 會誤報 `law-meta-missing`，須保留顯式字面定義；② `round.clamp` 的 `capped` 僅在嚴格大於上限時為 `true`，故 100B（500M 契稅）與 289B（70M 公證費）觸頂徽章須改用 `logic.gte` 對原值判定；③ 合併 `origin/main` `v002` 時抓出 `0db0584` 引入 `window.prompt`，已改為 `copyLocally`＋top-layer toast（R099/R143）；④ `mobile-floor-override` 實圖檢視抓出 `.item-row` 缺 `flex: 1 1 0%`／`flex: 0 0 auto` 造成右側貼邊，已修補並複驗。⑤ 換代維持 `reviewDue: '2026-12-31'`（與 `docs/LAW-SPEC.md` `2027-01-15` 差異待 2027 跨年查證時對齊），不偷順延覆核日。

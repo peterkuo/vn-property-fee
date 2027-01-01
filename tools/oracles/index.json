@@ -1,0 +1,654 @@
+{
+  "schemaVersion": "1.0.0",
+  "appId": "vn-property-fee",
+  "cases": [
+    {
+      "id": "law-spec-1",
+      "kind": "official-spot-check",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "vn-2022-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "input": {
+        "contractPriceVnd": "5000000000",
+        "officialTablePriceVnd": "4000000000",
+        "isSoleResidenceExempt": false,
+        "splitMode": "standard"
+      },
+      "expected": {
+        "taxBaseVnd": "5000000000",
+        "usedStateFloor": false,
+        "sellerPitVnd": "100000000",
+        "buyerRegFeeVnd": "25000000",
+        "regFeeCapped": false,
+        "notaryFeeVnd": "3200000",
+        "notaryTierIndex": "5",
+        "totalFeeVnd": "128200000",
+        "buyerTotalVnd": "26600000",
+        "sellerTotalVnd": "101600000"
+      },
+      "derivation": [
+        "taxBase = max(5B, 4B) = 5,000,000,000 VND",
+        "PIT (S1): 5,000,000,000 * 2% = 100,000,000 VND",
+        "Reg fee (S2): 5,000,000,000 * 0.5% = 25,000,000 VND (< 500M cap)",
+        "Notary Tier 5 (S3): 2,200,000 + (5B - 3B) * 0.05% = 3,200,000 VND"
+      ]
+    },
+    {
+      "id": "law-spec-2",
+      "kind": "official-spot-check",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "vn-2022-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "input": {
+        "contractPriceVnd": "5000000000",
+        "officialTablePriceVnd": "4000000000",
+        "isSoleResidenceExempt": true,
+        "splitMode": "standard"
+      },
+      "expected": {
+        "taxBaseVnd": "5000000000",
+        "sellerPitVnd": "0",
+        "buyerRegFeeVnd": "25000000",
+        "notaryFeeVnd": "3200000",
+        "totalFeeVnd": "28200000",
+        "buyerTotalVnd": "26600000",
+        "sellerTotalVnd": "1600000"
+      },
+      "derivation": [
+        "taxBase = max(5B, 4B) = 5,000,000,000 VND",
+        "Sole residence exempt (S1): PIT = 0 VND",
+        "Reg fee (S2): 25,000,000 VND; Notary Tier 5 (S3): 3,200,000 VND split 50/50"
+      ]
+    },
+    {
+      "id": "law-spec-3",
+      "kind": "official-spot-check",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "vn-2022-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "input": {
+        "contractPriceVnd": "10000000000",
+        "officialTablePriceVnd": "8000000000",
+        "isSoleResidenceExempt": false,
+        "splitMode": "standard"
+      },
+      "expected": {
+        "taxBaseVnd": "10000000000",
+        "sellerPitVnd": "200000000",
+        "buyerRegFeeVnd": "50000000",
+        "notaryFeeVnd": "5200000",
+        "notaryTierIndex": "6",
+        "totalFeeVnd": "255200000"
+      },
+      "derivation": [
+        "taxBase = 10,000,000,000 VND",
+        "PIT: 10B * 2% = 200,000,000 VND; Reg fee: 10B * 0.5% = 50,000,000 VND",
+        "Notary Tier 6 (S3): 3,200,000 + (10B - 5B) * 0.04% = 5,200,000 VND"
+      ]
+    },
+    {
+      "id": "law-spec-4",
+      "kind": "official-spot-check",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "vn-2022-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "input": {
+        "contractPriceVnd": "150000000000",
+        "officialTablePriceVnd": "100000000000",
+        "isSoleResidenceExempt": false,
+        "splitMode": "standard"
+      },
+      "expected": {
+        "taxBaseVnd": "150000000000",
+        "sellerPitVnd": "3000000000",
+        "buyerRegFeeVnd": "500000000",
+        "regFeeCapped": true,
+        "notaryFeeVnd": "42200000",
+        "notaryFeeCapped": false,
+        "notaryTierIndex": "8",
+        "totalFeeVnd": "3542200000"
+      },
+      "derivation": [
+        "taxBase = 150,000,000,000 VND",
+        "PIT: 150B * 2% = 3,000,000,000 VND",
+        "Reg fee: min(500M, 150B * 0.5% = 750M) = 500,000,000 VND (capped)",
+        "Notary Tier 8 (S3): 32,200,000 + (150B - 100B) * 0.02% = 42,200,000 VND"
+      ]
+    },
+    {
+      "id": "law-spec-5",
+      "kind": "official-spot-check",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "vn-2022-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "input": {
+        "contractPriceVnd": "3000000000",
+        "officialTablePriceVnd": "4000000000",
+        "isSoleResidenceExempt": false,
+        "splitMode": "standard"
+      },
+      "expected": {
+        "taxBaseVnd": "4000000000",
+        "usedStateFloor": true,
+        "sellerPitVnd": "80000000",
+        "buyerRegFeeVnd": "20000000",
+        "notaryFeeVnd": "2700000",
+        "notaryTierIndex": "5",
+        "totalFeeVnd": "102700000"
+      },
+      "derivation": [
+        "Official table price 4B > contract 3B => taxBase = 4,000,000,000 VND",
+        "PIT: 4B * 2% = 80,000,000 VND; Reg fee: 4B * 0.5% = 20,000,000 VND",
+        "Notary Tier 5 (S3): 2,200,000 + (4B - 3B) * 0.05% = 2,700,000 VND"
+      ]
+    },
+    {
+      "id": "default-3.5b",
+      "kind": "historical-regression",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "vn-2022-2026",
+      "evaluationDate": "2026-06-01",
+      "sourceRefs": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "input": {
+        "contractPriceVnd": "3500000000",
+        "officialTablePriceVnd": "0",
+        "isSoleResidenceExempt": false,
+        "splitMode": "standard"
+      },
+      "expected": {
+        "taxBaseVnd": "3500000000",
+        "buyerRegFeeVnd": "17500000",
+        "sellerPitVnd": "70000000",
+        "notaryFeeVnd": "2450000",
+        "notaryTierIndex": "5",
+        "totalFeeVnd": "89950000",
+        "buyerTotalVnd": "18725000",
+        "sellerTotalVnd": "71225000",
+        "effectiveRateBps": "257"
+      },
+      "derivation": [
+        "Reg: 3.5B * 0.5% = 17,500,000; PIT: 3.5B * 2% = 70,000,000",
+        "Notary Tier 5: 2.2M + 0.5B * 0.05% = 2,450,000 (1,225,000 each)",
+        "Total: 89,950,000 / 3.5B = 2.57% (257 bps)"
+      ]
+    },
+    {
+      "id": "notary-tier-1-40m",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "vn-2022-2026",
+      "sourceRefs": [
+        "S3"
+      ],
+      "input": {
+        "contractPriceVnd": "40000000",
+        "officialTablePriceVnd": "0",
+        "isSoleResidenceExempt": false,
+        "splitMode": "standard"
+      },
+      "expected": {
+        "notaryFeeVnd": "50000",
+        "notaryTierIndex": "1",
+        "buyerRegFeeVnd": "200000",
+        "sellerPitVnd": "800000"
+      },
+      "derivation": [
+        "40M < 50M => Tier 1 flat 50,000 VND (S3)"
+      ]
+    },
+    {
+      "id": "notary-tier-2-50m",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "vn-2022-2026",
+      "sourceRefs": [
+        "S3"
+      ],
+      "input": {
+        "contractPriceVnd": "50000000",
+        "officialTablePriceVnd": "0",
+        "isSoleResidenceExempt": false,
+        "splitMode": "standard"
+      },
+      "expected": {
+        "notaryFeeVnd": "100000",
+        "notaryTierIndex": "2"
+      },
+      "derivation": [
+        "50M >= 50M and <= 100M => Tier 2 flat 100,000 VND (S3)"
+      ]
+    },
+    {
+      "id": "notary-tier-3-500m",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "vn-2022-2026",
+      "sourceRefs": [
+        "S3"
+      ],
+      "input": {
+        "contractPriceVnd": "500000000",
+        "officialTablePriceVnd": "0",
+        "isSoleResidenceExempt": false,
+        "splitMode": "standard"
+      },
+      "expected": {
+        "notaryFeeVnd": "500000",
+        "notaryTierIndex": "3"
+      },
+      "derivation": [
+        "500M * 0.1% = 500,000 VND (S3)"
+      ]
+    },
+    {
+      "id": "notary-tier-4-2b",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "vn-2022-2026",
+      "sourceRefs": [
+        "S3"
+      ],
+      "input": {
+        "contractPriceVnd": "2000000000",
+        "officialTablePriceVnd": "0",
+        "isSoleResidenceExempt": false,
+        "splitMode": "standard"
+      },
+      "expected": {
+        "notaryFeeVnd": "1600000",
+        "notaryTierIndex": "4"
+      },
+      "derivation": [
+        "1M + (2B - 1B) * 0.06% = 1,600,000 VND (S3)"
+      ]
+    },
+    {
+      "id": "reg-cap-100b",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "vn-2022-2026",
+      "sourceRefs": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "input": {
+        "contractPriceVnd": "100000000000",
+        "officialTablePriceVnd": "0",
+        "isSoleResidenceExempt": false,
+        "splitMode": "standard"
+      },
+      "expected": {
+        "buyerRegFeeVnd": "500000000",
+        "regFeeCapped": true,
+        "sellerPitVnd": "2000000000",
+        "notaryFeeVnd": "32200000",
+        "notaryFeeCapped": false,
+        "notaryTierIndex": "7",
+        "totalFeeVnd": "2532200000"
+      },
+      "derivation": [
+        "Reg fee: 100B * 0.5% = 500M (hits exact cap)",
+        "Notary Tier 7: 5.2M + 90B * 0.03% = 32.2M (continuous with Tier 8)"
+      ]
+    },
+    {
+      "id": "notary-cap-289b",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "vn-2022-2026",
+      "sourceRefs": [
+        "S2",
+        "S3"
+      ],
+      "input": {
+        "contractPriceVnd": "289000000000",
+        "officialTablePriceVnd": "0",
+        "isSoleResidenceExempt": false,
+        "splitMode": "standard"
+      },
+      "expected": {
+        "buyerRegFeeVnd": "500000000",
+        "regFeeCapped": true,
+        "notaryFeeVnd": "70000000",
+        "notaryFeeCapped": true,
+        "notaryTierIndex": "8"
+      },
+      "derivation": [
+        "Notary Tier 8: 32.2M + (289B - 100B) * 0.02% = 32.2M + 37.8M = 70M (exact cap)"
+      ]
+    },
+    {
+      "id": "bao-sang-ten-exempt",
+      "kind": "split-mode",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "vn-2022-2026",
+      "sourceRefs": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "input": {
+        "contractPriceVnd": "4000000000",
+        "officialTablePriceVnd": "0",
+        "isSoleResidenceExempt": true,
+        "splitMode": "buyerAll"
+      },
+      "expected": {
+        "sellerPitVnd": "0",
+        "buyerRegFeeVnd": "20000000",
+        "notaryFeeVnd": "2700000",
+        "totalFeeVnd": "22700000",
+        "buyerTotalVnd": "22700000",
+        "sellerTotalVnd": "0"
+      },
+      "derivation": [
+        "buyerAll mode assigns 100% of fees (22.7M) to buyer; seller exempt = 0"
+      ]
+    },
+    {
+      "id": "floor-override-reg-notary",
+      "kind": "split-mode",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "vn-2022-2026",
+      "sourceRefs": [
+        "S1",
+        "S2",
+        "S3"
+      ],
+      "input": {
+        "contractPriceVnd": "2000000000",
+        "officialTablePriceVnd": "3000000000",
+        "isSoleResidenceExempt": false,
+        "splitMode": "buyerRegNotary"
+      },
+      "expected": {
+        "taxBaseVnd": "3000000000",
+        "usedStateFloor": true,
+        "buyerRegFeeVnd": "15000000",
+        "sellerPitVnd": "60000000",
+        "notaryFeeVnd": "2200000",
+        "buyerTotalVnd": "17200000",
+        "sellerTotalVnd": "60000000"
+      },
+      "derivation": [
+        "buyerRegNotary: buyer pays reg (15M) + notary (2.2M) = 17.2M; seller pays PIT (60M)"
+      ]
+    },
+    {
+      "id": "odd-notary-split-conservation",
+      "kind": "rounding-conservation",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "vn-2022-2026",
+      "sourceRefs": [
+        "S3"
+      ],
+      "input": {
+        "contractPriceVnd": "100001000",
+        "officialTablePriceVnd": "0",
+        "isSoleResidenceExempt": false,
+        "splitMode": "standard"
+      },
+      "expected": {
+        "notaryFeeVnd": "100001",
+        "buyerRegFeeVnd": "500005",
+        "sellerPitVnd": "2000020",
+        "totalFeeVnd": "2600026",
+        "buyerTotalVnd": "550006",
+        "sellerTotalVnd": "2050020"
+      },
+      "derivation": [
+        "100,001,000 * 0.001 = 100,001 VND (odd); HALF_UP half = 50,001 buyer / 50,000 seller",
+        "buyerTotal = 500,005 + 50,001 = 550,006; sellerTotal = 2,000,020 + 50,000 = 2,050,020",
+        "550,006 + 2,050,020 = 2,600,026 === totalFeeVnd"
+      ]
+    },
+    {
+      "id": "floor-equal-no-override",
+      "kind": "boundary",
+      "origin": "independent-hand-calculation",
+      "ruleVersion": "vn-2022-2026",
+      "sourceRefs": [
+        "S1",
+        "S2"
+      ],
+      "input": {
+        "contractPriceVnd": "3000000000",
+        "officialTablePriceVnd": "3000000000",
+        "isSoleResidenceExempt": false,
+        "splitMode": "standard"
+      },
+      "expected": {
+        "taxBaseVnd": "3000000000",
+        "usedStateFloor": false,
+        "buyerRegFeeVnd": "15000000",
+        "sellerPitVnd": "60000000",
+        "notaryFeeVnd": "2200000"
+      },
+      "derivation": [
+        "Official table price equals contract price (3B === 3B): no floor override (usedStateFloor = false)"
+      ]
+    }
+  ],
+  "r230Probes": {
+    "amount": {
+      "basis": "VN-PROPERTY-FEE-AMOUNT-001",
+      "digits": 0,
+      "decimal": ".",
+      "group": ",",
+      "allowGrouping": true,
+      "signed": false,
+      "empty": null,
+      "zero": 0,
+      "min": "0",
+      "max": "500000000000",
+      "grouped": [
+        "5,000,000,000",
+        5000000000
+      ],
+      "extra": [
+        [
+          "-1",
+          null
+        ],
+        [
+          "500000000001",
+          null
+        ]
+      ]
+    },
+    "fields": {
+      "contractPriceField": {
+        "basis": "VN-PROPERTY-FEE-FIELD-CONTRACT",
+        "field": "contractPriceVnd",
+        "outputId": "sellerPitVnd",
+        "valid": [
+          "5000000000",
+          100000000
+        ],
+        "cases": [
+          [
+            "",
+            null
+          ],
+          [
+            "0",
+            null
+          ],
+          [
+            "-100000000",
+            null
+          ],
+          [
+            "abc",
+            null
+          ],
+          [
+            "500000000001",
+            null
+          ]
+        ]
+      },
+      "officialFloorField": {
+        "basis": "VN-PROPERTY-FEE-FIELD-FLOOR",
+        "field": "officialTablePriceVnd",
+        "outputId": "taxBaseVnd",
+        "valid": [
+          {
+            "contractPriceVnd": "3000000000",
+            "officialTablePriceVnd": "4000000000"
+          },
+          4000000000
+        ],
+        "cases": [
+          [
+            {
+              "contractPriceVnd": "3000000000",
+              "officialTablePriceVnd": "-1"
+            },
+            null
+          ],
+          [
+            {
+              "contractPriceVnd": "3000000000",
+              "officialTablePriceVnd": "500000000001"
+            },
+            null
+          ],
+          [
+            {
+              "contractPriceVnd": "3000000000",
+              "officialTablePriceVnd": "1.5"
+            },
+            null
+          ]
+        ]
+      }
+    },
+    "boundaries": {
+      "regFeeCapBoundary": {
+        "basis": "VN-ND10-2022-REG-CAP-500M",
+        "field": "contractPriceVnd",
+        "outputId": "buyerRegFeeVnd",
+        "before": [
+          "99999999800",
+          499999999
+        ],
+        "at": [
+          "100000000000",
+          500000000
+        ],
+        "after": [
+          "100000000200",
+          500000000
+        ]
+      },
+      "notaryTier12Boundary": {
+        "basis": "VN-TT257-2016-TIER-1-2",
+        "field": "contractPriceVnd",
+        "outputId": "notaryFeeVnd",
+        "before": [
+          "49999999",
+          50000
+        ],
+        "at": [
+          "50000000",
+          100000
+        ],
+        "after": [
+          "100000000",
+          100000
+        ]
+      },
+      "notaryTier78Boundary": {
+        "basis": "VN-TT257-2016-TIER-7-8",
+        "field": "contractPriceVnd",
+        "outputId": "notaryFeeVnd",
+        "before": [
+          "99999990000",
+          32199997
+        ],
+        "at": [
+          "100000000000",
+          32200000
+        ],
+        "after": [
+          "100000010000",
+          32200002
+        ]
+      },
+      "notaryCapBoundary": {
+        "basis": "VN-TT257-2016-NOTARY-CAP-70M",
+        "field": "contractPriceVnd",
+        "outputId": "notaryFeeVnd",
+        "before": [
+          "288999990000",
+          69999998
+        ],
+        "at": [
+          "289000000000",
+          70000000
+        ],
+        "after": [
+          "289000010000",
+          70000000
+        ]
+      },
+      "stateFloorOverrideBoundary": {
+        "basis": "VN-LAND-LAW-2024-FLOOR-MAX",
+        "field": "officialTablePriceVnd",
+        "outputId": "taxBaseVnd",
+        "before": [
+          {
+            "contractPriceVnd": "3000000000",
+            "officialTablePriceVnd": "2999999999"
+          },
+          3000000000
+        ],
+        "at": [
+          {
+            "contractPriceVnd": "3000000000",
+            "officialTablePriceVnd": "3000000000"
+          },
+          3000000000
+        ],
+        "after": [
+          {
+            "contractPriceVnd": "3000000000",
+            "officialTablePriceVnd": "3000000001"
+          },
+          3000000001
+        ]
+      }
+    }
+  }
+}

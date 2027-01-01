@@ -1,35 +1,47 @@
 'use strict';
 
+// Adapter wrapping the compiled self-contained calculator-kit engine (R236 single-repo).
+// All statutory formulas live declaratively in tools/calculator-kit/descriptor.json
+// and are compiled into calc-descriptor.js + calc-kit.js.
+const _calcKit = (typeof globalThis !== 'undefined' && globalThis.CalculatorKit)
+  ? globalThis.CalculatorKit
+  : (typeof require === 'function' ? require('./calc-kit.js') : null);
+const _calcDescriptor = (typeof globalThis !== 'undefined' && globalThis.CalculatorDescriptor)
+  ? globalThis.CalculatorDescriptor
+  : (typeof require === 'function' ? require('./calc-descriptor.js') : null);
+
+if (!_calcKit || !_calcDescriptor) {
+  throw new Error('Missing CalculatorKit runtime or CalculatorDescriptor payload.');
+}
+
+const _engine = _calcKit.createCalculatorEngine(_calcDescriptor);
+
 // Annual review is a maintenance checkpoint, not a statutory sunset.
 const LAW_META = Object.freeze({
   region: 'VN',
   taxYear: 2026,
   effectiveFrom: '2022-03-01',
   reviewDue: '2026-12-31',
+  timeZone: 'Asia/Ho_Chi_Minh',
   authority: "Chính phủ · 10/2022/NĐ-CP",
   officialUrl: 'https://datafiles.chinhphu.vn/cpp/files/vbpq/2025/8/33-vbhn-btc.pdf'
 });
 
 // Anchor the native step grid at the entered value, including off-grid amounts.
 function sliderBounds(value) {
-  const step = 0.1;
   const min = Number(((Math.round(value * 1000) % 100) / 1000).toFixed(3));
   const max = Math.min(500, Math.max(30, Math.ceil(value / 30) * 30));
   return { min, max };
 }
 
 function needsLawReview(now = new Date()) {
-  // Both jurisdictions use UTC+7, including at the year boundary.
-  return new Date(now.getTime() + 7 * 3600000).toISOString().slice(0, 10) > LAW_META.reviewDue;
+  // Both jurisdictions use UTC+7 (Asia/Ho_Chi_Minh), including at the year boundary.
+  return _calcKit.checkLawReviewDue(LAW_META, now).due;
 }
-
-// Vietnam Statutory Real Estate Transfer Fee Model (2025-2026)
-// - Registration Fee (Lệ phí trước bạ): Decree 10/2022/NĐ-CP — 0.5%, cap 500,000,000 VND
-// - Personal Income Tax (Thuế TNCN): Circular 111/2013/TT-BTC — 2.0% gross (0% if sole house / direct family)
-// - Notary Fee (Phí công chứng): Circular 257/2016/TT-BTC Art. 4.2.a — 8 progressive tiers, cap 70,000,000 VND
 
 const BILLION = 1_000_000_000;
 const MILLION = 1_000_000;
+const MAX_VND = 500_000_000_000n;
 
 const REG_FEE_RATE = 0.005;
 const REG_FEE_CAP = 500 * MILLION;
@@ -68,94 +80,120 @@ function normalizeConfig(raw = {}) {
   };
 }
 
-function computeNotaryFee(taxBaseVnd) {
-  const value = Math.max(0, Number(taxBaseVnd) || 0);
-  if (value < 50 * MILLION) {
-    return { fee: 50_000, tierIndex: 1, ratePct: 0, base: 50_000, excessOver: 0, capped: false };
-  }
-  if (value <= 100 * MILLION) {
-    return { fee: 100_000, tierIndex: 2, ratePct: 0, base: 100_000, excessOver: 0, capped: false };
-  }
-  if (value <= 1 * BILLION) {
-    return { fee: Math.round(value * 0.001), tierIndex: 3, ratePct: 0.1, base: 0, excessOver: 0, capped: false };
-  }
-  if (value <= 3 * BILLION) {
-    return { fee: Math.round(1_000_000 + (value - 1 * BILLION) * 0.0006), tierIndex: 4, ratePct: 0.06, base: 1_000_000, excessOver: 1 * BILLION, capped: false };
-  }
-  if (value <= 5 * BILLION) {
-    return { fee: Math.round(2_200_000 + (value - 3 * BILLION) * 0.0005), tierIndex: 5, ratePct: 0.05, base: 2_200_000, excessOver: 3 * BILLION, capped: false };
-  }
-  if (value <= 10 * BILLION) {
-    return { fee: Math.round(3_200_000 + (value - 5 * BILLION) * 0.0004), tierIndex: 6, ratePct: 0.04, base: 3_200_000, excessOver: 5 * BILLION, capped: false };
-  }
-  if (value <= 100 * BILLION) {
-    return { fee: Math.round(5_200_000 + (value - 10 * BILLION) * 0.0003), tierIndex: 7, ratePct: 0.03, base: 5_200_000, excessOver: 10 * BILLION, capped: false };
-  }
-  const rawFee = Math.round(32_200_000 + (value - 100 * BILLION) * 0.0002);
-  const capped = rawFee >= NOTARY_CAP;
-  return { fee: Math.min(NOTARY_CAP, rawFee), tierIndex: 8, ratePct: 0.02, base: 32_200_000, excessOver: 100 * BILLION, capped };
+function bilToVndBigInt(bil) {
+  return BigInt(Math.round(bil * 1000)) * 1_000_000n;
 }
 
-function computeRegistrationFee(taxBaseVnd) {
-  const value = Math.max(0, Number(taxBaseVnd) || 0);
-  const rawFee = Math.round(value * REG_FEE_RATE);
-  const capped = rawFee >= REG_FEE_CAP;
-  return { fee: Math.min(REG_FEE_CAP, rawFee), rawFee, capped };
+function toClampedVndBigInt(val) {
+  if (typeof val === 'bigint') {
+    if (val < 0n) return 0n;
+    return val > MAX_VND ? MAX_VND : val;
+  }
+  const num = Number(val);
+  if (!Number.isFinite(num) || num <= 0) return 0n;
+  const rounded = BigInt(Math.round(num));
+  return rounded > MAX_VND ? MAX_VND : rounded;
 }
 
-function computePit(taxBaseVnd, pitExempt = false) {
-  const value = Math.max(0, Number(taxBaseVnd) || 0);
-  if (pitExempt) return { fee: 0, rate: 0, exempt: true };
-  return { fee: Math.round(value * PIT_RATE), rate: PIT_RATE, exempt: false };
-}
+function evaluateRawVnd({ contractPriceVnd, officialTablePriceVnd = 0n, splitMode = 'standard', isSoleResidenceExempt = false }) {
+  const cBig = toClampedVndBigInt(contractPriceVnd);
+  const fBig = toClampedVndBigInt(officialTablePriceVnd);
+  const mode = VALID_SPLIT_MODES.includes(splitMode) ? splitMode : 'standard';
+  const exempt = Boolean(isSoleResidenceExempt);
 
-function evaluateTransfer(rawConfig = {}) {
-  const config = normalizeConfig(rawConfig);
-  const contractVnd = Math.round(config.contractBil * BILLION);
-  const stateFloorVnd = Math.round(config.stateFloorBil * BILLION);
-  const usedStateFloor = stateFloorVnd > contractVnd;
-  const taxBaseVnd = Math.max(contractVnd, stateFloorVnd);
+  if (cBig === 0n && fBig === 0n) {
+    return {
+      taxBaseVnd: 0,
+      usedStateFloor: false,
+      reg: { fee: 0, rawFee: 0, capped: false },
+      pit: { fee: 0, rate: exempt ? 0 : PIT_RATE, exempt },
+      notary: { fee: 50_000, tierIndex: 1, ratePct: 0, base: 50_000, excessOver: 0, capped: false },
+      totalFee: 50_000,
+      effectivePct: 0,
+      buyerTotal: mode === 'standard' ? 25_000 : 50_000,
+      sellerTotal: mode === 'standard' ? 25_000 : 0,
+      buyerPct: mode === 'standard' ? 50 : 100,
+      sellerPct: mode === 'standard' ? 50 : 0
+    };
+  }
 
-  const reg = computeRegistrationFee(taxBaseVnd);
-  const pit = computePit(taxBaseVnd, config.pitExempt);
-  const notary = computeNotaryFee(taxBaseVnd);
+  const effectiveContract = cBig === 0n ? fBig : cBig;
+  const res = _engine.evaluate({
+    contractPriceVnd: effectiveContract.toString(),
+    officialTablePriceVnd: fBig.toString(),
+    isSoleResidenceExempt: exempt,
+    splitMode: mode
+  });
 
-  const totalFee = reg.fee + pit.fee + notary.fee;
+  if (!res.actionsAllowed || !res.snapshot) {
+    throw new Error(`CalculatorKit evaluation failed: ${res.reason || res.status}`);
+  }
+
+  const out = res.snapshot.outputs;
+  const taxBaseVnd = Number(out.taxBaseVnd);
+  const usedStateFloor = cBig === 0n ? fBig > 0n : Boolean(out.usedStateFloor);
+  const regFee = Number(out.buyerRegFeeVnd);
+  const regFeeRaw = Number(res.outputs.buyerRegFeeVnd && taxBaseVnd > 0 ? Math.round(taxBaseVnd * REG_FEE_RATE) : 0);
+  const pitFee = Number(out.sellerPitVnd);
+  const notaryFee = Number(out.notaryFeeVnd);
+  const tierIndex = Number(out.notaryTierIndex);
+  const tierMeta = NOTARY_TIERS[tierIndex - 1] || NOTARY_TIERS[0];
+  const totalFee = Number(out.totalFeeVnd);
+  const buyerTotal = Number(out.buyerTotalVnd);
+  const sellerTotal = Number(out.sellerTotalVnd);
   const effectivePct = taxBaseVnd > 0 ? (totalFee / taxBaseVnd) * 100 : 0;
-
-  let buyerTotal = 0;
-  let sellerTotal = 0;
-  if (config.splitMode === 'buyerAll') {
-    buyerTotal = totalFee;
-    sellerTotal = 0;
-  } else if (config.splitMode === 'buyerRegNotary') {
-    buyerTotal = reg.fee + notary.fee;
-    sellerTotal = pit.fee;
-  } else {
-    const buyerNotary = Math.round(notary.fee / 2);
-    const sellerNotary = notary.fee - buyerNotary;
-    buyerTotal = reg.fee + buyerNotary;
-    sellerTotal = pit.fee + sellerNotary;
-  }
-
   const buyerPct = totalFee > 0 ? (buyerTotal / totalFee) * 100 : 0;
   const sellerPct = totalFee > 0 ? 100 - buyerPct : 0;
 
   return {
-    config,
-    contractVnd,
-    stateFloorVnd,
     taxBaseVnd,
     usedStateFloor,
-    reg,
-    pit,
-    notary,
+    reg: { fee: regFee, rawFee: regFeeRaw, capped: Boolean(out.regFeeCapped) },
+    pit: { fee: pitFee, rate: exempt ? 0 : PIT_RATE, exempt },
+    notary: {
+      fee: notaryFee,
+      tierIndex,
+      ratePct: Number((tierMeta.rate * 100).toFixed(4)),
+      base: tierMeta.base,
+      excessOver: tierMeta.excessOver,
+      capped: Boolean(out.notaryFeeCapped)
+    },
     totalFee,
     effectivePct,
     buyerTotal,
     sellerTotal,
     buyerPct,
     sellerPct
+  };
+}
+
+function computeNotaryFee(taxBaseVnd) {
+  return evaluateRawVnd({ contractPriceVnd: taxBaseVnd }).notary;
+}
+
+function computeRegistrationFee(taxBaseVnd) {
+  return evaluateRawVnd({ contractPriceVnd: taxBaseVnd }).reg;
+}
+
+function computePit(taxBaseVnd, pitExempt = false) {
+  return evaluateRawVnd({ contractPriceVnd: taxBaseVnd, isSoleResidenceExempt: pitExempt }).pit;
+}
+
+function evaluateTransfer(rawConfig = {}) {
+  const config = normalizeConfig(rawConfig);
+  const contractVndBig = bilToVndBigInt(config.contractBil);
+  const stateFloorVndBig = bilToVndBigInt(config.stateFloorBil);
+  const core = evaluateRawVnd({
+    contractPriceVnd: contractVndBig,
+    officialTablePriceVnd: stateFloorVndBig,
+    splitMode: config.splitMode,
+    isSoleResidenceExempt: config.pitExempt
+  });
+  return {
+    config,
+    contractVnd: Number(contractVndBig),
+    stateFloorVnd: Number(stateFloorVndBig),
+    ...core
   };
 }
 
@@ -191,6 +229,7 @@ if (typeof module !== 'undefined') {
     computeRegistrationFee,
     computePit,
     evaluateTransfer,
+    evaluateTransferVnd: evaluateRawVnd,
     buildEffectiveCurve
   };
 }

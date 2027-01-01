@@ -1,0 +1,64 @@
+{
+  "version": "2026.1",
+  "sourceVersion": "calculator-kit-1.1.0",
+  "shared": [
+    "calc-kit.js",
+    "tools/calculator-kit/calc-kit.css",
+    "tools/calculator-kit/runtime/json-schema-check.mjs",
+    "tools/calculator-kit/runtime/numeric.mjs",
+    "tools/calculator-kit/runtime/calendar.mjs",
+    "tools/calculator-kit/runtime/guardrails.mjs",
+    "tools/calculator-kit/runtime/primitives.mjs",
+    "tools/calculator-kit/runtime/validate.mjs",
+    "tools/calculator-kit/runtime/engine.mjs",
+    "tools/calculator-kit/runtime/runtime-ui.mjs"
+  ],
+  "artifacts": [
+    "calc-descriptor.js",
+    "tools/calculator-kit/descriptor.json",
+    "tools/calculator-kit/calculator-kit.lock.json",
+    "tools/oracles/index.json"
+  ],
+  "checks": {
+    "amountInput": {
+      "kind": "amount",
+      "basis": "VN-PROPERTY-FEE-AMOUNT-001",
+      "regional": true
+    },
+    "contractPriceField": {
+      "kind": "field",
+      "basis": "VN-PROPERTY-FEE-FIELD-CONTRACT",
+      "regional": true
+    },
+    "officialFloorField": {
+      "kind": "field",
+      "basis": "VN-PROPERTY-FEE-FIELD-FLOOR",
+      "regional": true
+    },
+    "regFeeCapBoundary": {
+      "kind": "boundary",
+      "basis": "VN-ND10-2022-REG-CAP-500M",
+      "regional": true
+    },
+    "notaryTier12Boundary": {
+      "kind": "boundary",
+      "basis": "VN-TT257-2016-TIER-1-2",
+      "regional": true
+    },
+    "notaryTier78Boundary": {
+      "kind": "boundary",
+      "basis": "VN-TT257-2016-TIER-7-8",
+      "regional": true
+    },
+    "notaryCapBoundary": {
+      "kind": "boundary",
+      "basis": "VN-TT257-2016-NOTARY-CAP-70M",
+      "regional": true
+    },
+    "stateFloorOverrideBoundary": {
+      "kind": "boundary",
+      "basis": "VN-LAND-LAW-2024-FLOOR-MAX",
+      "regional": true
+    }
+  }
+}

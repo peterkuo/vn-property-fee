@@ -83,7 +83,9 @@ const messages = {
     "updateFailed": "Update failed. Try again when online.",
     "summaryTitle": "VN Property Transfer Fees",
     "summaryTemplate": "VN Property Transfer Fees ({mode})\nValuation: {price} ({vnd} VND)\nTotal statutory fees: {total} VND ({pct}%)\n• Reg. fee (0.5%): {reg} VND\n• Seller PIT: {pit} VND\n• Notary fee (Tier {tier}): {notary} VND\nBuyer: {buyer} VND · Seller: {seller} VND",
-    "shareApp": "Share this app"
+    "shareApp": "Share this app",
+    "shareAppCopied": "App link copied to clipboard.",
+    "shareAppFailed": "Unable to copy link. Please copy from the address bar."
   },
   "vi": {
     "name": "Tiếng Việt",
@@ -165,7 +167,9 @@ const messages = {
     "updateFailed": "Không thể cập nhật. Hãy kiểm tra kết nối và thử lại.",
     "summaryTitle": "Thuế phí sang tên nhà đất (VN)",
     "summaryTemplate": "Thuế phí sang tên nhà đất ({mode})\nGiá tính phí: {price} ({vnd} VND)\nTổng thuế phí: {total} VND ({pct}%)\n• Trước bạ (0,5%): {reg} VND\n• Thuế TNCN: {pit} VND\n• Công chứng (Bậc {tier}): {notary} VND\nBên mua: {buyer} VND · Bên bán: {seller} VND",
-    "shareApp": "Chia sẻ ứng dụng này"
+    "shareApp": "Chia sẻ ứng dụng này",
+    "shareAppCopied": "Đã sao chép liên kết ứng dụng.",
+    "shareAppFailed": "Không thể sao chép liên kết. Vui lòng sao chép từ thanh địa chỉ."
   }
 };
 

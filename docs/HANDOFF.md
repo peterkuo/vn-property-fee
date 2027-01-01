@@ -5,7 +5,23 @@
 - **Slug / Repo**：`vn-property-fee` / `peterkuo/vn-property-fee`（尚未建倉，待 GH 發布員統一處理）
 - **地區分類**：**(A) 類硬地區限定 App**，ISO 3166-1 alpha-2 地區代碼：**`VN`**（公開清單 `webApps` 標記 `data-region="VN"`）。
 - **語系政策**：Beta 期產品內文 UI 支援 `vi` + `en`（其餘首選語系回退 `en`）；`tools/directory-names.json` 已填齊全 18 語系簡短名稱並附越南地區標示。
-- **目前版本**：`v001 · Beta`（`version.js` 為 `v001`，頁首低調顯示 `v001 · Beta by TaiOne`）。
+- **目前版本**：`v003 · Beta`（`version.js` 為 `v003`，頁首低調顯示 `v003 · Beta by TaiOne`；`origin/main` 原 `v002` `41ca7da` 已合併保留 `Share this app` 按鈕與 `history/v001.html`）。
+
+## 2027-01-01 · v003 Beta · A 軌 `calculator-kit` 同位取代完成
+
+- **基準合併與 R0 核對**：先合併 `origin/main`（`41ca7da` `v002`，含 `0db0584` `?` 視窗 `Share this app` 按鈕），保留本地 `4e83c0e` `docs/LAW-SPEC.md`；`check-law-spec.mjs vn-property-fee --require-r0-verified` 通過（`R0-VERIFIED`，2 筆官方來源、5 筆 spot check）。
+- **Parity Matrix（零功能閹割）**：
+  - `preserved`：PWA 身分（`scope: "./"`、`start_url: "./"`，未更動 manifest `id`）、國家公告地價表（Bảng giá đất）底價覆寫、3 種分攤模式（`standard` / `buyerAll` / `buyerRegNotary`）、快選與 `sliderBounds` 錨定步進（R203 `30/50/100/100.001` 往返）、log10 有效費率曲線、8 級公證費高亮表、Reset＋Undo top-layer toast、UTC+7 黃色覆核提醒條（保留 `reviewDue: '2026-12-31'`，未因換代自動順延）、`(A)` 類 `vi`/`en` 雙語與 18 語系 `directory-names.json`、單檔 `offline.html` 與 `history.mjs` 隔離、`vn-property-fee.state.v1` 儲存鍵。
+  - `improved`：以 `tools/calculator-kit/descriptor.json`（BigInt DAG、`tier.whole` 連續截距表、`lookup.range`、`round.clamp`、`logic.gte` 觸頂判定）與獨立 `tools/oracles/index.json`（16 筆手算／法規案例）編譯產出 16 檔單倉自含產物（`calc-kit.js`、`calc-descriptor.js`、`tools/calculator-kit/*`、`tools/batch-profile.json`、`tools/batch-probes.mjs`）；`calc.js` 改為薄型轉接層保留全部原匯出介面並新增 `evaluateTransferVnd`。
+  - `corrected`：將 `0db0584` 帶入之 `window.prompt('URL', u)` 改為 `copyLocally(u)`＋`showToast(...)`（符合 R099/R143 禁用原生對話框）並補上 `shareAppCopied`/`shareAppFailed` 雙語文案；修正手機端 `390px` `.item-row` flex 收縮（`flex: 1 1 0%` / `flex: 0 0 auto`）與 `.help-share-app` 樣式。
+- **驗收結果（全綠）**：
+  - 三方對拍（舊 `calc.js` × 新 `calculator-kit` × 獨立 BigInt Oracle）：**1,800 / 1,800** 通過（0 退步、0 未決差異、0 sub-million 差異、5,400/5,400 不變量、50/50 變形測試、7/7 非法輸入拒絕、6/6 突變攔截、雙向遷移／回退演練 PASS）。
+  - `node --test tools/verify.mjs`：19/19 PASS；`node --test tools/regression.test.mjs`：2/2 PASS。
+  - `node tools/verify-calc-app.mjs vn-property-fee --require-law-spec --smoke`：ALL PASS（16 Oracle、8 項 R230 探針、`stability-lint --strict` 0 error / 0 warn、`stability-smoke` 8/8 gates）。
+  - 桌機 `1280×800` 與手機 `390×844` 無頭 Chrome CDP 實機截圖與 R203 驗證：評審團 2.1 自評 **94 / 100**（0 P0/P1、0 溢位、0 小按鈕、`100→99.9→100` 滑桿往返、無效輸入隱藏卡片並禁用分享、底價覆寫徽章單行清晰）。
+- **待辦與法規維護備註**：
+  - `calc.js` 與 `descriptor.json` 維持 `reviewDue: '2026-12-31'`（與 `docs/LAW-SPEC.md` 原文所列 `2027-01-15` 略有出入），依換代與跨年法規分離原則不擅改；今日 `2027-01-01` 頁首誠實顯示非阻斷黃色覆核提醒條，待獨立查證 2027 年度越南新制後再更新費率與 `reviewDue`。
+  - `webapp-kit` 共用庫 `regional-inventory.json` 未由本對話修改（遵從禁改共用庫限制），請總控於匯整時登錄本案已換代至 `calculator-kit`。
 
 ## 預覽編號與離線單檔
 - 執行 `node tools/icons.mjs` 產生圖示、`node tools/prepare-preview.mjs` 確認 `v001` 並建置 `offline.html`。
